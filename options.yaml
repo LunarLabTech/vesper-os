@@ -1,0 +1,326 @@
+# Vesper-OS install options. ONE file drives three things:
+#   1. the installer's checkboxes (./install.sh),
+#   2. the option docs (docs/OPTIONS.md, rebuilt by tools/gen_docs.py),
+#   3. what an AI assistant should read to explain any option to you.
+# Not sure about a box? Paste its block into any AI assistant and ask "what does this do on my PC, and should I turn it on?"
+#
+# Fields per option:
+#   id        unique id (group.name); other files refer to it ("needs" in menu.json, "requires" below)
+#   title     checkbox label
+#   default   on/off in the "Full" preset (other presets override below)
+#   what      what you get, in plain words
+#   changes   exactly what is written or changed on your system
+#   needs     hardware / packages / accounts it depends on
+#   cost      how heavy it is (CPU, GPU, RAM, disk, battery)
+#   undo      how to remove it (uninstall.sh does this automatically)
+#   requires  other option ids that must be on too (installer enforces it)
+#   packages  apt packages it installs (with your permission, via sudo)
+
+presets:
+  full:      {title: "Full", what: "Everything on. Best on a recent PC with a decent GPU."}
+  light:     {title: "Light (old laptop)", what: "The look and the menus, but no animated wallpaper, no AI, fewer effects. Runs on a 2011-era laptop.",
+              disable: [look.wallpaper-live, look.blur, look.window-effects, look.wallpaper-stills, ai.local-llm, ai.game-text, study.hermes, gaming.art-hd, shell.startup-sound]}
+  no-ai:     {title: "No AI", what: "Everything except the parts that use AI models. Good for PCs without a strong GPU.",
+              disable: [ai.local-llm, ai.game-text, study.hermes, study.tutors, study.menu, ai.menu]}
+  minimal:   {title: "Minimal", what: "Just the colours, fonts and the Home menu. Nothing runs in the background.",
+              only: [look.fonts, look.gtk-colours, shell.extension, shell.home-menu, look.themes]}
+
+groups:
+  - id: look
+    title: "Look & feel"
+    options:
+      - id: look.fonts
+        title: "Fonts (Rajdhani, Inter, JetBrains Mono, Share Tech Mono…)"
+        default: on
+        what: "Installs the open-licence fonts the design uses for headings, interface text, numbers and the terminal."
+        changes: "Copies the bundled .ttf files into ~/.local/share/fonts/vesper, installs the fonts-jetbrains-mono package for code, and refreshes the font cache. Existing fonts are not touched."
+        needs: "Nothing."
+        cost: "About 5 MB of disk. No runtime cost."
+        undo: "Deletes ~/.local/share/fonts/vesper (the JetBrains Mono package stays; remove it with apt if you like)."
+        packages: [fonts-jetbrains-mono]
+      - id: look.gtk-colours
+        title: "App colours (GTK 3/4 + libadwaita)"
+        default: on
+        what: "Recolours normal apps (Files, Settings, Text Editor…) to match the active theme: dark glass, soft text, accent colour."
+        changes: "Writes ~/.config/gtk-3.0/gtk.css and ~/.config/gtk-4.0/gtk.css (your old files are backed up to ~/.local/share/vesper/backup) and sets the dark colour scheme + accent with gsettings."
+        needs: "GNOME 45 or newer."
+        cost: "None."
+        undo: "Restores your backed-up gtk.css files and the previous gsettings values."
+        requires: [look.fonts]
+      - id: look.themes
+        title: "Theme switcher (5 themes: Vesper, Ivory Edge, Lunar Lab, Neon Grid, Deep Space)"
+        default: on
+        what: "One command or menu click restyles the whole desktop in place (no flicker, open apps keep running): shell, apps, wallpaper, terminal colours, window effects and the game library. Theme Studio mixes them: give the side bar one theme and the rest another, or pick your own colours for everything or for one part."
+        changes: "Installs ~/.local/bin/vesper-theme, ~/.local/bin/theme-studio (plus its menu entry) and the templates in ~/.local/share/vesper/themes. Writes ~/.config/vesper/theme.json when you switch and ~/.config/vesper/mix.json when you mix."
+        needs: "python3 and nodejs (nodejs reads the shared theme file); Theme Studio also needs GTK 4 and libadwaita for Python."
+        cost: "Only while switching (a second or two)."
+        undo: "Removes the command and ~/.local/share/vesper/themes; the default theme stays applied until you also untick App colours."
+        packages: [nodejs, python3-gi, gir1.2-adw-1]
+        requires: [look.fonts]
+      - id: look.wallpaper-live
+        title: "Live shader wallpaper (animated)"
+        default: on
+        what: "A slow, animated GPU wallpaper behind your windows. It pauses itself in fullscreen games, under heavy GPU load, on battery and in Remote Desktop."
+        changes: "Part of the shell extension; turns the extension's 'wallpaper' setting on."
+        needs: "Any GPU with working OpenGL (Intel HD 3000 or newer is enough at a low frame rate)."
+        cost: "Small but constant GPU use while visible (default 30 fps, adjustable). Turn off on old laptops or to save battery."
+        undo: "Untick: the setting is switched off; a still image is used instead."
+        requires: [shell.extension]
+      - id: look.wallpaper-stills
+        title: "Pre-rendered wallpaper stills (for Remote Desktop and the lock screen)"
+        default: on
+        what: "Renders each shader once to a PNG, used for Remote Desktop sessions, the lock screen and when the live wallpaper is off."
+        changes: "Creates a small Python venv in ~/.local/share/vesper/venv with Playwright + headless Chromium to render the stills."
+        needs: "About 400 MB of disk for the headless browser."
+        cost: "A few seconds once per theme. Nothing afterwards."
+        undo: "Deletes the venv; the bundled stills keep working."
+        packages: [python3-venv]
+      - id: look.blur
+        title: "Glass blur (Blur my Shell extension)"
+        default: on
+        what: "Frosted-glass blur behind the panel, overview and menus."
+        changes: "Installs and enables the 'Blur my Shell' extension from extensions.gnome.org."
+        needs: "Internet during install."
+        cost: "Some GPU use whenever blurred surfaces are visible. Skip on weak GPUs."
+        undo: "Disables and removes the extension."
+      - id: look.window-effects
+        title: "Glitch window open/close effect (Burn My Windows)"
+        default: on
+        what: "A short sci-fi glitch when windows open and close, coloured by the theme."
+        changes: "Installs and enables 'Burn My Windows' with a Vesper profile in ~/.config/burn-my-windows/profiles."
+        needs: "Internet during install."
+        cost: "A tiny GPU burst per window open/close."
+        undo: "Disables and removes the extension and the profile."
+      - id: look.icons-cursor
+        title: "Icons and cursor (Papirus-Dark, Bibata)"
+        default: on
+        what: "Clean dark icon theme and a modern cursor."
+        changes: "Installs the papirus-icon-theme and bibata-cursor-theme packages, then selects them (your previous choice is remembered)."
+        needs: "sudo for the icon package."
+        cost: "About 60 MB of disk."
+        undo: "Switches back to your previous icon and cursor themes (packages stay; remove with apt if you like)."
+        packages: [papirus-icon-theme, bibata-cursor-theme]
+      - id: look.terminal
+        title: "kitty terminal with theme colours (Super+Return)"
+        default: on
+        what: "Installs the kitty terminal, themed to match, and binds Super+Return to it."
+        changes: "Installs kitty, writes ~/.config/kitty/kitty.conf (backup kept) and adds one custom keyboard shortcut."
+        needs: "sudo."
+        cost: "None until you open it."
+        undo: "Restores your kitty.conf and removes the shortcut."
+        packages: [kitty]
+
+  - id: shell
+    title: "Desktop shell"
+    options:
+      - id: shell.extension
+        title: "Vesper Shell extension (required for everything in this group)"
+        default: on
+        what: "The GNOME Shell extension that adds the parts below. On its own it only loads the theme colours."
+        changes: "Copies vesper@vesper-os to ~/.local/share/gnome-shell/extensions and enables it. Takes effect after you log out and in."
+        needs: "GNOME Shell 50 (Ubuntu 26.04). Other versions: see docs/PORTING.md."
+        cost: "A few MB of RAM inside gnome-shell."
+        undo: "Disables and deletes the extension."
+      - id: shell.home-menu
+        title: "Home menu (Super+G or a gamepad's Guide button)"
+        default: on
+        what: "A full-screen console-style menu with tabs (Games, Learn, Projects, AI, Media, Themes, System). Fully editable in ~/.config/vesper/menu.json."
+        changes: "Extension setting; writes your menu to ~/.config/vesper/menu.json (only items whose options you installed)."
+        needs: "Nothing."
+        cost: "Only while open."
+        undo: "Untick to hide the menu; delete menu.json to go back to the default."
+        requires: [shell.extension]
+      - id: shell.side-rail
+        title: "Game-style side rail (replaces the dock and the top bar)"
+        default: on
+        what: "A slim 'blade' on the left with your apps, hover reactions, a launch animation, and the clock, tray and status icons at the top."
+        changes: "Extension setting; hides Ubuntu's dock and top bar while active (they come back if you untick it)."
+        needs: "Nothing."
+        cost: "Tiny."
+        undo: "Untick: the normal dock and top bar return."
+        requires: [shell.extension]
+      - id: shell.widgets
+        title: "Desktop HUD widgets (vitals, processes, companion lines)"
+        default: on
+        what: "CPU, GPU, memory, temperature, disk and network gauges on the desktop, a list of background services you choose, and short in-world lines from your 'unit'."
+        changes: "Extension setting. Services to watch go in ~/.config/vesper/shell.json → \"watch\"."
+        needs: "Temperature needs lm-sensors-compatible hardware (k10temp / coretemp)."
+        cost: "Reads /proc and /sys once a second while the desktop is visible."
+        undo: "Untick to hide them."
+        requires: [shell.extension]
+      - id: shell.sounds
+        title: "UI sounds"
+        default: on
+        what: "Soft clicks and chimes in the menu and for notifications."
+        changes: "Extension setting."
+        needs: "Nothing."
+        cost: "None."
+        undo: "Untick."
+        requires: [shell.extension]
+      - id: shell.startup-sound
+        title: "Startup fanfare at login"
+        default: on
+        what: "A short sound once per login."
+        changes: "Extension setting."
+        needs: "Nothing."
+        cost: "None."
+        undo: "Untick."
+        requires: [shell.sounds]
+      - id: shell.gamepad
+        title: "Gamepad navigation in the Home menu"
+        default: on
+        what: "Move through the Home menu with a controller (D-pad/stick, A to open, B to go back, Guide to toggle)."
+        changes: "Extension reads /dev/input/js*. Your user must be in the 'input' group (the installer asks before adding you)."
+        needs: "A controller that Linux sees as a joystick."
+        cost: "None when no controller is connected."
+        undo: "Untick; optionally remove yourself from the input group."
+        requires: [shell.home-menu]
+
+  - id: gaming
+    title: "Gaming"
+    options:
+      - id: gaming.library
+        title: "Game library (Steam games with art, themes, achievements, Play/Stop)"
+        default: on
+        what: "A full-screen library of your Steam games in several art styles, with exact names, accent colours from the cover, achievements and a big PLAY / STOP button that works like Steam's."
+        changes: "Installs the page in ~/.local/share/vesper/library, the art builder (gamethemer) and a desktop entry. Game data goes to ~/.local/share/vesper/games."
+        needs: "Steam. Optional: a free Steam Web API key (for the exact owned list, family games and rarity)."
+        cost: "Downloads cover art once per game (a few MB each). The page is static HTML."
+        undo: "Deletes the page, the data folder and the desktop entry."
+        packages: [python3-pil, python3-requests]
+      - id: gaming.helper
+        title: "Library helper service (Play/Stop, achievements, owned-games sync)"
+        default: on
+        what: "A tiny local service on 127.0.0.1:47631 that starts and stops games, reads achievements from Steam's local files and syncs your owned list every 3 hours."
+        changes: "Installs vesper-gamed.py and a systemd user service (vesper-gamed). Your API key, if you give one, is stored only in ~/.config/vesper/steam.json (readable by you only)."
+        needs: "Steam."
+        cost: "About 20 MB of RAM, idle almost all the time. Only reachable from this computer."
+        undo: "Stops and removes the service and its cache."
+        requires: [gaming.library]
+      - id: gaming.art-hd
+        title: "HD covers, blurred backdrops, player counts and review scores"
+        default: on
+        what: "Extra polish for the library: high-resolution covers, background blurs, current player counts and Steam review scores."
+        changes: "Runs once after install and daily via a systemd user timer; stores images in ~/.local/share/vesper/games."
+        needs: "Internet."
+        cost: "More disk (roughly 5–10 MB per game) and a short daily network job."
+        undo: "Removes the timer and the extra images."
+        requires: [gaming.library]
+      - id: gaming.gamemode
+        title: "Game Mode (pause background jobs, open the library full-screen)"
+        default: on
+        what: "One click or Super+Shift+G: runs your pause hooks (e.g. stop AI jobs, unload models), pauses the live wallpaper and opens the library in kiosk mode. Closing it resumes everything."
+        changes: "Installs ~/.local/bin/vesper-gamemode and one keyboard shortcut. Hooks are your own commands in ~/.config/vesper/shell.json."
+        needs: "Firefox (snap or deb)."
+        cost: "None until used."
+        undo: "Removes the command and the shortcut."
+        requires: [gaming.library]
+      - id: gaming.menu
+        title: "Games tab in the Home menu"
+        default: on
+        what: "Shows the Games tab (Game Mode, library, Steam, downloads)."
+        changes: "Adds the tab to ~/.config/vesper/menu.json."
+        needs: "Nothing."
+        cost: "None."
+        undo: "Untick to drop the tab."
+        requires: [shell.home-menu]
+
+  - id: apps
+    title: "Apps"
+    options:
+      - id: apps.orrery
+        title: "Orrery (browse folders as a living solar system)"
+        default: on
+        what: "Your folders become a galaxy: top folders are star systems, subfolders planets and moons, files features. Click to fly in; open anything from the side panel."
+        changes: "Installs the app in ~/.local/share/vesper/orrery and a desktop entry. Which folders appear is set in ~/.config/vesper/orrery.json."
+        needs: "python3-gi, GTK 4, pycairo (all standard on Ubuntu)."
+        cost: "Light: draws at about 10 ms per frame; idle when the window is hidden."
+        undo: "Removes the app and the desktop entry."
+        packages: [python3-gi, python3-gi-cairo, gir1.2-gtk-4.0]
+
+  - id: study
+    title: "Study system"
+    options:
+      - id: study.notebook
+        title: "Study notebook (~/Studio/Team: plan, schedule, progress, journal)"
+        default: on
+        what: "A plain-text folder where you (and optional AI tutors) keep your plan, schedule, progress and daily journal. Works with no AI at all."
+        changes: "Creates ~/Studio/Team with starter files. Never overwrites existing notes."
+        needs: "Nothing."
+        cost: "None."
+        undo: "Left in place (it's your notes). Delete the folder yourself if you want."
+      - id: study.orrery
+        title: "Learning galaxy (subjects as planets with progress rings)"
+        default: on
+        what: "Adds a LEARN system to the Orrery: one planet per subject, a progress ring from your progress notes, and the tutor's portrait if you set one."
+        changes: "Creates ~/Studio/Learn/<NN Subject>/.planet.json and adds it to the Orrery config."
+        needs: "Nothing extra."
+        cost: "None."
+        undo: "Removes the LEARN entry from the Orrery config (folders stay)."
+        requires: [apps.orrery, study.notebook]
+      - id: study.tutors
+        title: "AI tutor prompts (one tutor per subject, editable in tutors.yaml)"
+        default: on
+        what: "Writes a ready system prompt for each tutor (lead coach, Python, maths, AI, robotics, path, languages, faith, health) that you can paste into ANY chat app or local model. Pick which tutors you want."
+        changes: "Writes ~/Studio/Team/prompts/<id>.md from modules/study/tutors.yaml and your details in ~/.config/vesper/study.json."
+        needs: "Any AI chat (cloud or local). No GPU needed for the prompts themselves."
+        cost: "None."
+        undo: "Deletes the prompts folder."
+        requires: [study.notebook]
+      - id: study.hermes
+        title: "Run the tutors as Hermes Agent profiles (chat on Discord/Telegram/CLI)"
+        default: off
+        what: "If you use Hermes Agent, creates one profile per tutor so each tutor lives in its own chat channel with memory and file access to ~/Studio."
+        changes: "Runs `hermes profile create` per tutor and writes each SOUL.md. Does not install Hermes itself."
+        needs: "Hermes Agent already installed, plus a model to run it (local GPU or a cloud API key)."
+        cost: "Whatever your model costs: local models need a strong GPU; cloud models cost money per message."
+        undo: "Deletes the created profiles."
+        requires: [study.tutors]
+      - id: study.faith-islam
+        title: "Quran lookup tool for the faith tutor (exact text, never from memory)"
+        default: off
+        what: "Downloads the verified Tanzil Quran text and an English translation, plus ayah.py so the tutor quotes exact ayat (e.g. `ayah.py 112:1-4 --audio`) and a hifz (memorisation) tracker."
+        changes: "Downloads two text files from tanzil.net into ~/Studio/Team/quran."
+        needs: "Internet during install."
+        cost: "About 2 MB."
+        undo: "Deletes ~/Studio/Team/quran."
+        requires: [study.tutors]
+      - id: study.menu
+        title: "Learn tab in the Home menu"
+        default: on
+        what: "Shows the Learn tab (learning galaxy, study hall link, notebook)."
+        changes: "Adds the tab to ~/.config/vesper/menu.json."
+        needs: "Nothing."
+        cost: "None."
+        undo: "Untick to drop the tab."
+        requires: [shell.home-menu, study.notebook]
+
+  - id: ai
+    title: "AI (all optional)"
+    options:
+      - id: ai.local-llm
+        title: "Connect a local LLM server (LM Studio, llama.cpp, Ollama…)"
+        default: off
+        what: "Tells Vesper where your OpenAI-compatible model server is, so the parts below can use it. Vesper does not install a model or a server."
+        changes: "Writes ~/.config/vesper/ai.json ({enabled, url, model})."
+        needs: "A model server you run yourself. Small models run on CPU; good ones want a GPU with 8 GB+ or lots of unified memory."
+        cost: "Nothing by itself; the model costs RAM/VRAM while loaded."
+        undo: "Deletes ai.json; everything falls back to non-AI behaviour."
+      - id: ai.game-text
+        title: "AI-written in-world text for each game in the library"
+        default: off
+        what: "The library's flavour text (radio callsigns, terminal boot lines, versus stats, mood lines) is written by your local model instead of templates."
+        changes: "gamethemer uses the server in ai.json when it themes new games."
+        needs: "ai.local-llm."
+        cost: "A few seconds of model time per new game."
+        undo: "Untick: templates are used again."
+        requires: [ai.local-llm, gaming.library]
+      - id: ai.menu
+        title: "AI Studio tab in the Home menu"
+        default: off
+        what: "Shows the AI tab with shortcuts to LM Studio and ComfyUI if you have them."
+        changes: "Adds the tab to ~/.config/vesper/menu.json."
+        needs: "Nothing."
+        cost: "None."
+        undo: "Untick to drop the tab."
+        requires: [shell.home-menu]

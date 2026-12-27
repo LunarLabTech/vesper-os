@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.vesper" path="/org/gnome/shell/extensions/vesper/">
+    <key name="home-menu" type="as"><default><![CDATA[['<Super>g']]]></default><summary>Open the Home menu</summary></key>
+    <key name="sounds" type="b"><default>true</default><summary>Play UI sounds</summary></key>
+    <key name="startup-sound" type="b"><default>true</default><summary>Play the startup fanfare at login</summary></key>
+    <key name="home-on-login" type="b"><default>false</default><summary>Show the Home menu after login</summary></key>
+    <key name="desktop-widgets" type="b"><default>true</default><summary>Show the HUD widgets on the desktop</summary></key>
+    <key name="wallpaper" type="b"><default>true</default><summary>Animated wallpaper</summary></key>
+    <key name="wallpaper-scene" type="s"><default>'void'</default><summary>Wallpaper shader (file name in shaders/)</summary></key>
+    <key name="wallpaper-fps" type="i"><range min="0" max="60"/><default>30</default><summary>Wallpaper frame rate</summary></key>
+    <key name="game-rail" type="b"><default>true</default><summary>Game-style left rail: hover reactions and flip-to-centre app launch animation</summary></key>
+    <key name="remote-still" type="b"><default>true</default><summary>Show the wallpaper as a still image in Remote Desktop sessions (much smoother over RDP)</summary></key>
+    <key name="wallpaper-speed" type="d"><default>1.0</default><summary>Wallpaper animation speed</summary></key>
+    <key name="pause-gpu-busy" type="i"><range min="0" max="101"/><default>80</default><summary>Pause the wallpaper when GPU load is above this percent (101 = never)</summary></key>
+  </schema>
+</schemalist>

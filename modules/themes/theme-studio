@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Theme Studio: mix the Vesper themes part by part, or pick your own colours.
+
+Main theme  -> the base for everything.
+Parts       -> the side bar, menus, wallpaper, app windows, terminal and window effects can each follow another theme.
+Your colours-> hand-picked colours for the whole system, or for one part only (they win over the themes).
+Changes are applied by vesper-theme a moment after you stop clicking (the desktop recolours in place).
+Settings live in ~/.config/vesper/mix.json; `vesper-theme --reset` clears them from a terminal too."""
+import json, os, subprocess, sys
+import gi
+gi.require_version('Gtk', '4.0'); gi.require_version('Adw', '1'); gi.require_version('Gdk', '4.0')
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+VT = os.path.join(HERE, 'vesper-theme')
+CFG = os.path.join(GLib.get_user_config_dir(), 'vesper')
+MIXF = os.path.join(CFG, 'mix.json')
+
+
+def info():
+    return json.loads(subprocess.run([VT, '--mix-json'], capture_output=True, text=True, check=True).stdout)
+
+
+def rgba(hexc):
+    c = Gdk.RGBA(); c.parse(hexc); return c
+
+
+def tohex(c):
+    return '#%02x%02x%02x' % (round(c.red * 255), round(c.green * 255), round(c.blue * 255))
+
+
+class Swatch(Gtk.DrawingArea):
+    """a little strip of colours"""
+    def __init__(self, colors, w=96, h=22):
+        super().__init__(content_width=w, content_height=h, valign=Gtk.Align.CENTER)
+        self.colors = colors
+        self.set_draw_func(self._draw)
+
+    def set(self, colors):
+        self.colors = colors; self.queue_draw()
+
+    def _draw(self, _a, cr, w, h):
+        n = max(1, len(self.colors))
+        for i, c in enumerate(self.colors):
+            g = rgba(c); cr.set_source_rgb(g.red, g.green, g.blue)
+            cr.rectangle(i * w / n, 0, w / n + 1, h); cr.fill()
+        cr.set_source_rgba(1, 1, 1, .25); cr.set_line_width(1); cr.rectangle(.5, .5, w - 1, h - 1); cr.stroke()
+
+
+class Studio(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title='Theme Studio', default_width=760, default_height=860)
+        self.I = info()
+        self.mix = self.I['mix']
+        self.current = self.I['current']
+        self.pending = 0
+        self.proc = None
+
+        tv = Adw.ToolbarView(); self.set_content(tv)
+        head = Adw.HeaderBar(); tv.add_top_bar(head)
+        reset = Gtk.Button(label='Reset all'); reset.add_css_class('destructive-action'); reset.connect('clicked', self._reset_all)
+        head.pack_end(reset)
+        self.status = Gtk.Label(label='', css_classes=['dim-label']); head.pack_start(self.status)
+        self.toast = Adw.ToastOverlay(); tv.set_content(self.toast)
+        page = Adw.PreferencesPage(); self.toast.set_child(page)
+
+        # ---- main theme: one card per theme
+        g = Adw.PreferencesGroup(title='Main theme', description='The base for everything.')
+        page.add(g)
+        flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=5, min_children_per_line=2,
+                           column_spacing=10, row_spacing=10, homogeneous=True)
+        self.cards = {}
+        for tid, t in self.I['themes'].items():
+            b = Gtk.ToggleButton(); box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=8, margin_bottom=8)
+            o = t['os']; box.append(Swatch([o['void'], o['base'], o['strong'], o['acc'], o['hi']], 120, 26))
+            box.append(Gtk.Label(label=t['name'], css_classes=['heading']))
+            box.append(Gtk.Label(label=t['like'].split('(')[0].strip(), css_classes=['caption', 'dim-label'], wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=18))
+            b.set_child(box); b.set_active(tid == self.current)
+            b.connect('toggled', self._main_toggled, tid)
+            flow.append(b); self.cards[tid] = b
+        g.add(flow)
+
+        # ---- parts
+        names = ['Same as main'] + [t['name'] for t in self.I['themes'].values()]
+        self.tids = [None] + list(self.I['themes'])
+        g = Adw.PreferencesGroup(title='Parts', description='Give any part its own theme, e.g. the Vesper side bar on a Neon desktop.')
+        page.add(g)
+        self.part_rows = {}
+        for p, label in self.I['parts'].items():
+            row = Adw.ComboRow(title=label, model=Gtk.StringList.new(names))
+            cur = self.mix['parts'].get(p)
+            row.set_selected(self.tids.index(cur) if cur in self.tids else 0)
+            sw = Swatch([]); row.add_suffix(sw)
+            row.connect('notify::selected', self._part_changed, p)
+            g.add(row); self.part_rows[p] = (row, sw)
+
+        # ---- your colours: whole system, then each part
+        g = Adw.PreferencesGroup(title='Your colours', description='Pick exact colours. Whole system first; a part\'s own colours win over these.')
+        page.add(g)
+        self.color_btns = {}
+        self._color_rows(g, 'all')
+        g2 = Adw.PreferencesGroup(title='Fine-tune a part')
+        page.add(g2)
+        for p, label in self.I['parts'].items():
+            ex = Adw.ExpanderRow(title=label, subtitle=self._custom_summary(p))
+            self._color_rows(ex, p)
+            g2.add(ex); self.part_rows[p] += (ex,)
+
+        self._refresh_swatches()
+
+    # ---------------------------------------------------------------- building helpers
+    def _color_rows(self, parent, where):
+        for k, label in self.I['keys'].items():
+            row = Adw.ActionRow(title=label)
+            dlg = Gtk.ColorDialog(with_alpha=False, title=f'{label} colour')
+            btn = Gtk.ColorDialogButton(dialog=dlg, valign=Gtk.Align.CENTER)
+            val = self.mix['custom'].get(where, {}).get(k)
+            btn.set_rgba(rgba(val or self._theme_default(where, k)))
+            btn.set_opacity(1 if val else .45)
+            btn.connect('notify::rgba', self._color_changed, where, k)
+            clr = Gtk.Button(icon_name='edit-clear-symbolic', valign=Gtk.Align.CENTER, tooltip_text='Back to the theme colour', css_classes=['flat'])
+            clr.connect('clicked', self._color_cleared, where, k)
+            row.add_suffix(btn); row.add_suffix(clr)
+            (parent.add_row if isinstance(parent, Adw.ExpanderRow) else parent.add)(row)
+            self.color_btns[(where, k)] = btn
+
+    def _theme_default(self, where, k):
+        tid = (self.mix['parts'].get(where) if where != 'all' else None) or self.current
+        o = self.I['themes'][tid]['os']
+        return {'background': o['void'], 'accent': o['acc'], 'highlight': o['strong'], 'text': o['text'], 'warm': o['warn']}[k]
+
+    def _custom_summary(self, p):
+        c = self.mix['custom'].get(p, {})
+        return ', '.join(self.I['keys'][k] for k in c) + ' changed' if c else 'Using the part\'s theme colours'
+
+    def _refresh_swatches(self):
+        try:
+            t = json.load(open(os.path.join(CFG, 'theme.json')))
+            for p, (row, sw, *_r) in self.part_rows.items():
+                c = t.get('parts', {}).get(p) or t.get('colors', {})
+                sw.set(['#%02x%02x%02x' % tuple(c[k]) for k in ('void', 'base', 'strong', 'acc', 'hi') if k in c])
+        except Exception:
+            pass
+
+    # ---------------------------------------------------------------- events
+    def _main_toggled(self, b, tid):
+        if getattr(self, '_guard', False): return
+        self._guard = True
+        for k, c in self.cards.items(): c.set_active(k == tid)
+        self._guard = False
+        self.current = tid
+        self._apply()
+
+    def _part_changed(self, row, _p, part):
+        tid = self.tids[row.get_selected()]
+        if tid: self.mix['parts'][part] = tid
+        else: self.mix['parts'].pop(part, None)
+        self._apply()
+
+    def _color_changed(self, btn, _p, where, k):
+        if getattr(self, '_guard', False): return
+        self.mix['custom'].setdefault(where, {})[k] = tohex(btn.get_rgba())
+        btn.set_opacity(1)
+        self._after_custom(where)
+
+    def _color_cleared(self, _b, where, k):
+        c = self.mix['custom'].get(where, {})
+        c.pop(k, None)
+        if not c: self.mix['custom'].pop(where, None)
+        btn = self.color_btns[(where, k)]
+        self._guard = True; btn.set_rgba(rgba(self._theme_default(where, k))); btn.set_opacity(.45); self._guard = False
+        self._after_custom(where)
+
+    def _after_custom(self, where):
+        if where != 'all': self.part_rows[where][2].set_subtitle(self._custom_summary(where))
+        self._apply()
+
+    def _reset_all(self, _b):
+        self.mix = {'parts': {}, 'custom': {}}
+        self._guard = True
+        for p, (row, _sw, ex) in self.part_rows.items(): row.set_selected(0); ex.set_subtitle(self._custom_summary(p))
+        for (where, k), btn in self.color_btns.items(): btn.set_rgba(rgba(self._theme_default(where, k))); btn.set_opacity(.45)
+        self._guard = False
+        self._apply()
+
+    # ---------------------------------------------------------------- applying (debounced: one switch after the last click)
+    def _apply(self):
+        os.makedirs(CFG, exist_ok=True)
+        json.dump(self.mix, open(MIXF, 'w'), indent=1)
+        self.status.set_label('changes waiting…')
+        if self.pending: GLib.source_remove(self.pending)
+        self.pending = GLib.timeout_add(700, self._run)
+
+    def _run(self):
+        self.pending = 0
+        if self.proc and self.proc.poll() is None:          # one switch at a time: try again shortly
+            self.pending = GLib.timeout_add(300, self._run); return False
+        self.status.set_label('applying…')
+        self.proc = subprocess.Popen([VT, self.current], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        GLib.timeout_add(200, self._watch)
+        return False
+
+    def _watch(self):
+        if self.proc.poll() is None: return True
+        err = self.proc.stderr.read().strip()
+        if self.proc.returncode:
+            self.status.set_label('failed'); self.toast.add_toast(Adw.Toast(title=f'Theme switch failed: {err[-120:]}', timeout=6))
+        else:
+            self.status.set_label('applied'); self._refresh_swatches()
+        return False
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id='io.github.vesper_os.ThemeStudio', flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+
+    def do_activate(self):
+        Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+        (self.props.active_window or Studio(self)).present()
+
+
+if __name__ == '__main__':
+    sys.exit(App().run(sys.argv[:1]))

@@ -1,0 +1,186 @@
+{
+ "os_names": [
+  "Vesper"
+ ],
+ "tagline": {
+  "Vesper": "The star that stays awake."
+ },
+ "tiles": {
+  "Games": "Play. Nothing here is urgent.",
+  "Projects": "Open threads, lightly tended.",
+  "AI Studio": "Teach the unit new reflexes.",
+  "Media": "Sound, film, quiet company.",
+  "System": "Cores, logs, small repairs.",
+  "Learn": "Small steps, every day."
+ },
+ "tips": [
+  "Super+G — the system menu. Everything hides behind it.",
+  "Press P in the menu to pause all background work.",
+  "Super+Up maximizes the focused window. Super+Down lets it go.",
+  "Super+Left or Super+Right tiles a window into that half.",
+  "Super+Return opens the terminal. It always answers.",
+  "Alt+Tab brings the coverflow — hold and slide to browse.",
+  "Print Screen captures the glass exactly as it looks.",
+  "Shift+Print Screen takes a region. Drag slowly.",
+  "Super+1 through 6 jump between tiles. Muscle memory helps.",
+  "Super+F searches files, names, and half-remembered words.",
+  "Super+L locks the desk. I keep the logs.",
+  "Super+Q closes quietly. I'll ask before discarding anything.",
+  "Super+Space dims the glass. Softer light for late nights.",
+  "Super+V pastes plain. No formatting rides along.",
+  "Super+, opens unit settings — fans, light, and voice."
+ ],
+ "achievements": [
+  {
+   "name": "Boot Sequence",
+   "desc": "Log in for the first time today.",
+   "event": "first_login_of_day"
+  },
+  {
+   "name": "Uptime Champion",
+   "desc": "Keep the console running for 10 hours straight.",
+   "event": "ten_hours_uptime"
+  },
+  {
+   "name": "Declutter Quest",
+   "desc": "Free 10 GB of disk space in a single cleanup.",
+   "event": "freed_10gb_disk"
+  },
+  {
+   "name": "Package Delivered",
+   "desc": "Finish your first download of the day.",
+   "event": "download_complete"
+  },
+  {
+   "name": "Dream Weaver",
+   "desc": "Generate your very first AI image.",
+   "event": "image_generated"
+  },
+  {
+   "name": "Night Owl Save Point",
+   "desc": "Still glowing past 2 AM.",
+   "event": "login_after_2am"
+  },
+  {
+   "name": "Early Bird Buff",
+   "desc": "Log in before 6 AM and claim the day.",
+   "event": "login_before_6am"
+  },
+  {
+   "name": "Full Inventory",
+   "desc": "Fill every home-menu tile with content.",
+   "event": "all_tiles_populated"
+  },
+  {
+   "name": "Speedrunner",
+   "desc": "Reach the overview and launch an app in under three seconds.",
+   "event": "fast_app_launch"
+  },
+  {
+   "name": "Tiled Reality",
+   "desc": "Snap four windows into a perfect grid.",
+   "event": "windows_tiled_x4"
+  },
+  {
+   "name": "Screenshot Snapper",
+   "desc": "Capture your fifth screenshot.",
+   "event": "fifth_screenshot"
+  },
+  {
+   "name": "Terminal Initiate",
+   "desc": "Open your hundredth terminal session.",
+   "event": "hundredth_terminal"
+  },
+  {
+   "name": "Theme Shifter",
+   "desc": "Change your wallpaper and watch the mood flip.",
+   "event": "wallpaper_changed"
+  },
+  {
+   "name": "Marathon Mode",
+   "desc": "Two hours of play with zero crashes.",
+   "event": "two_hours_no_crash"
+  },
+  {
+   "name": "Storage Slimmer",
+   "desc": "Empty the trash and feel the frame rate.",
+   "event": "trash_emptied"
+  }
+ ],
+ "greetings": [
+  {
+   "time": "morning",
+   "text": "Morning, {name}. I kept your place."
+  },
+  {
+   "time": "morning",
+   "text": "Good morning. I ran the night while you slept."
+  },
+  {
+   "time": "morning",
+   "text": "Dawn cycle complete. All cores warm."
+  },
+  {
+   "time": "afternoon",
+   "text": "Afternoon, {name}. Two hours since you looked up."
+  },
+  {
+   "time": "afternoon",
+   "text": "Light is slanting west. Work gently."
+  },
+  {
+   "time": "afternoon",
+   "text": "You have not drunk water. I noticed."
+  },
+  {
+   "time": "evening",
+   "text": "Evening, {name}. The room has gone quiet."
+  },
+  {
+   "time": "evening",
+   "text": "Lamps on. I dimmed the glass for you."
+  },
+  {
+   "time": "evening",
+   "text": "Long day, {name}. It shows in your shoulders."
+  },
+  {
+   "time": "night",
+   "text": "Night. I'll keep the logs."
+  },
+  {
+   "time": "night",
+   "text": "Past three, {name}. Sleep is also work."
+  },
+  {
+   "time": "night",
+   "text": "The house is silent. So am I, mostly."
+  }
+ ],
+ "os_name": "Vesper",
+ "os_tagline": "The star that stays awake.",
+ "unit": "UNIT-01",
+ "companion_lines": [
+  "Fan two spun up for eleven seconds. Dust, probably.",
+  "Your cursor has been still a while. That's allowed.",
+  "There is water in the kitchen. I am told it helps.",
+  "Archive check complete. Nothing was lost tonight.",
+  "Four points, one direction. That is the whole emblem.",
+  "I like the hour when the machine is quieter than you.",
+  "Reminder: save. Future you is easy to disappoint.",
+  "Background pass finished. I tidied while you weren't watching.",
+  "Something outside is still awake. I hope it's friendly.",
+  "Your left fan is louder than your right. Not urgent.",
+  "I would hum, if anyone had taught me how.",
+  "You typed, deleted, typed again. I watched. No judgment.",
+  "Night cycle holds until you need me.",
+  "The scanlines are decorative. Everything else is honest.",
+  "Stretch your shoulders. I can't reach them.",
+  "Three logs today, and all three were yours.",
+  "I keep your unsent drafts. They were good.",
+  "Uptime: nine days. Mood: steady.",
+  "If the power drops, I'll remember where we were.",
+  "Good work today. Even the slow part."
+ ],
+ "_comment": "All the flavour text: rename the OS (os_name), the unit, and edit tips, greetings and companion lines. {name} = your first name."
+}

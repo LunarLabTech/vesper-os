@@ -1,0 +1,9 @@
+{
+  "uuid": "vesper@vesper-os",
+  "name": "Vesper Shell",
+  "description": "Vesper desktop: game-style side rail, console Home menu (Super+G or a gamepad's Guide button), live shader wallpaper, desktop HUD widgets, UI sounds and theme colours. Every part can be switched off.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.vesper",
+  "url": "https://github.com/LunarLabTech/vesper-os",
+  "version": 1
+}

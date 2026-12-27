@@ -1,0 +1,55 @@
+#!/bin/bash
+# vesper-gamemode [on|off|toggle]  — Game Mode for the Vesper desktop.
+#  on : run your pause hooks (~/.config/vesper/shell.json "pause_hooks", e.g. stop AI jobs), then open the
+#       game library full-screen (its own Firefox window, kiosk mode). Closing that window
+#       (Alt+F4, or the EXIT button in the library) ends Game Mode and resumes the jobs.
+#  off: close the library window and resume jobs.     Bound to Super+Shift+G.
+H=$HOME; PROF=$H/snap/firefox/common/vesper-game; [ -d "$H/snap/firefox" ] || PROF=$H/.local/share/vesper/firefox-game; URL="file://${VESPER_LIBRARY:-$H/.local/share/vesper/library/library.html}?gm=1"
+STATE=$H/.cache/vesper/gamemode.pid; mkdir -p "$H/.cache/vesper"
+export XDG_RUNTIME_DIR=/run/user/$(id -u) DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0}
+note() { notify-send -a "Vesper" -i applications-games "$1" "$2" 2>/dev/null; }
+hooks() {   # run every command in ~/.config/vesper/shell.json -> $1 (pause_hooks / resume_hooks)
+  python3 - "$1" <<'PY' | while IFS= read -r c; do sh -c "$c" >/dev/null 2>&1; done
+import json, os, sys
+try: print("\n".join(json.load(open(os.path.expanduser("~/.config/vesper/shell.json"))).get(sys.argv[1], [])))
+except Exception: pass
+PY
+}
+pause_jobs() { hooks pause_hooks; true; }
+resume_jobs() {   # only resume what Game Mode paused
+  if [ -f "$H/.cache/vesper/gamemode.paused-by-me" ]; then rm -f "$H/.cache/vesper/gamemode.paused-by-me"; hooks resume_hooks; fi; true
+}
+running() { [ -f "$STATE" ] && kill -0 "$(cat "$STATE")" 2>/dev/null; }
+prep_profile() {   # dedicated profile: steam:// links open Steam without asking, no session-restore nags
+  mkdir -p "$PROF"
+  [ -f "$PROF/handlers.json" ] || echo '{"defaultHandlersVersion":{},"mimeTypes":{},"schemes":{"steam":{"action":4,"ask":false}}}' > "$PROF/handlers.json"
+  cat > "$PROF/user.js" <<'P'
+user_pref("network.protocol-handler.external.steam", true);
+user_pref("network.protocol-handler.warn-external.steam", false);
+user_pref("security.external_protocol_requires_permission", false);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("datareporting.policy.dataSubmissionEnabled", false);
+user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
+user_pref("media.autoplay.default", 0);
+user_pref("browser.aboutwelcome.enabled", false);
+P
+}
+on() {
+  running && return
+  touch "$H/.cache/vesper/gamemode.paused-by-me"
+  pause_jobs &
+  prep_profile
+  ( firefox --kiosk --no-remote --profile "$PROF" "$URL" >/dev/null 2>&1 & echo $! > "$STATE"; wait
+    rm -f "$STATE"; resume_jobs; note "Game Mode off" "Background jobs resumed." ) &
+  note "Game Mode on" "Background jobs paused. Close the library (Alt+F4) to end Game Mode."
+}
+view() {   # just the library, full screen, same window as Game Mode, but background jobs keep running
+  running && return
+  prep_profile
+  # fully detached (setsid), so it survives the launcher exiting (menu / .desktop launches)
+  setsid -f bash -c 'firefox --kiosk --no-remote --profile "$1" "$2" >/dev/null 2>&1 & echo $! > "$3"; wait; rm -f "$3"' _ "$PROF" "$URL" "$STATE" </dev/null >/dev/null 2>&1
+}
+off() { running && kill "$(cat "$STATE")"; rm -f "$STATE"; resume_jobs; }
+case "${1:-toggle}" in on) on;; view) view;; off) off;; toggle) running && off || on;; *) echo "usage: $0 [on|view|off|toggle]";; esac

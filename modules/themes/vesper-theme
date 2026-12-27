@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""vesper-theme <name>   — switch the whole desktop (shell, apps, wallpaper, window glitch, terminal, game library)
+vesper-theme --list   — list themes          vesper-theme --current — print the current one
+Themes live in themes.js next to this file (shared with the game library page)."""
+import json, os, re, shutil, subprocess, sys, time
+D = os.path.dirname(os.path.realpath(__file__)); HOME = os.path.expanduser('~')
+EXT = f'{HOME}/.local/share/gnome-shell/extensions/vesper@vesper-os'
+CFG = f'{HOME}/.config/vesper'; os.makedirs(CFG, exist_ok=True)
+ENV = dict(os.environ); ENV.setdefault('XDG_RUNTIME_DIR', '/run/user/%d' % os.getuid()); ENV.setdefault('DBUS_SESSION_BUS_ADDRESS', 'unix:path=%s/bus' % ENV['XDG_RUNTIME_DIR'])
+def run(*a, **k): return subprocess.run(list(a), env=ENV, capture_output=True, text=True, **k)
+THEMES = json.loads(run('node', '-e', "const fs=require('fs');global.window={};eval(fs.readFileSync(process.argv[1],'utf8'));console.log(JSON.stringify(window.VESPER_THEMES))", f'{D}/themes.js').stdout)
+if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'): print(__doc__); sys.exit(0)
+if sys.argv[1] == '--list': [print(f'{k:8} {v["name"]:12} {v["like"]}') for k, v in THEMES.items()]; sys.exit(0)
+if sys.argv[1] == '--current':
+    try: print(json.load(open(f'{CFG}/theme.json'))['id'])
+    except Exception: print('vesper')
+    sys.exit(0)
+# ------------------------------------------------------------------ colour mixer (~/.config/vesper/mix.json)
+# parts: each part can follow another theme; custom: hand-picked colours for the whole system ("all") or one part.
+PARTS = {'menu': 'Menus and panels', 'rail': 'Side bar', 'wallpaper': 'Wallpaper', 'apps': 'App windows', 'terminal': 'Terminal', 'effects': 'Window effects'}
+CKEYS = {'background': 'Background', 'accent': 'Accent', 'highlight': 'Highlight', 'text': 'Text', 'warm': 'Warm glow'}
+MIXF = f'{CFG}/mix.json'
+def load_mix():
+    try: m = json.load(open(MIXF))
+    except Exception: m = {}
+    return {'parts': m.get('parts', {}), 'custom': m.get('custom', {})}
+MIX = load_mix()
+def cur_id():
+    try: return json.load(open(f'{CFG}/theme.json'))['id']
+    except Exception: return 'vesper'
+a = sys.argv[1]
+if a == '--mix-json':      # for Theme Studio
+    print(json.dumps({'current': cur_id(), 'mix': MIX, 'parts': PARTS, 'keys': CKEYS,
+                      'themes': {k: {'name': v['name'], 'like': v['like'], 'os': {c: v['os'][c] for c in ('void', 'base', 'acc', 'strong', 'text', 'hi', 'warn')}} for k, v in THEMES.items()}}))
+    sys.exit(0)
+if a in ('--part', '--color', '--reset'):
+    if a == '--part':      # vesper-theme --part rail neon   |   --part rail default
+        part, th = sys.argv[2], sys.argv[3]
+        if part not in PARTS or (th != 'default' and th not in THEMES): sys.exit('usage: --part <%s> <theme|default>' % '|'.join(PARTS))
+        MIX['parts'].pop(part, None) if th == 'default' else MIX['parts'].__setitem__(part, th)
+    elif a == '--color':   # vesper-theme --color all accent #ff3366   |   --color rail accent default
+        where, key, val = sys.argv[2], sys.argv[3], sys.argv[4]
+        if (where != 'all' and where not in PARTS) or key not in CKEYS or (val != 'default' and not re.fullmatch(r'#[0-9a-fA-F]{6}', val)):
+            sys.exit('usage: --color <all|part> <%s> <#rrggbb|default>' % '|'.join(CKEYS))
+        c = MIX['custom'].setdefault(where, {})
+        c.pop(key, None) if val == 'default' else c.__setitem__(key, val.lower())
+        if not c: MIX['custom'].pop(where)
+    else:                  # vesper-theme --reset [part]
+        if len(sys.argv) > 2 and sys.argv[2] in PARTS: MIX['parts'].pop(sys.argv[2], None); MIX['custom'].pop(sys.argv[2], None)
+        else: MIX = {'parts': {}, 'custom': {}}
+    json.dump(MIX, open(MIXF, 'w'), indent=1)
+    sys.argv = [sys.argv[0], cur_id()] + [x for x in sys.argv if x == '--no-reload']
+ID = sys.argv[1]
+# one switch at a time: clicking themes quickly used to start many switches at once, each turning the shell
+# add-on off and on over the others (that broke the side bar). Later clicks wait their turn; a click that waited
+# while an even newer one arrived is skipped, so only the last choice is applied.
+import fcntl
+os.makedirs(f'{HOME}/.cache/vesper', exist_ok=True)
+_seq = f'{HOME}/.cache/vesper/theme-seq'
+_me = str(time.time_ns()); open(_seq, 'w').write(_me)
+_lock = open(f'{HOME}/.cache/vesper/theme.lock', 'w'); fcntl.flock(_lock, fcntl.LOCK_EX)
+if open(_seq).read().strip() != _me: sys.exit(0)   # a newer switch is queued behind us; let it do the work
+if ID not in THEMES: sys.exit(f'unknown theme {ID}; try --list')
+T = THEMES[ID]; O = T['os']
+# ------------------------------------------------------------------ colour tokens
+hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+tohex = lambda t: '#%02x%02x%02x' % tuple(max(0, min(255, round(v))) for v in t)
+mix = lambda a, b, k: tohex([x + (y - x) * k for x, y in zip(hx(a), hx(b))])
+rgbs = lambda c: ', '.join(map(str, hx(c)))
+def tokens(T, O):
+    tk = {k: O[k] for k in ('void', 'base', 'panel', 'line', 'track', 'muted', 'text', 'hi', 'acc', 'strong', 'deep', 'onStrong', 'ok', 'warn', 'alert')}
+    tk.update(sel=mix(O['strong'], O['void'], .2), selh=mix(O['strong'], O['hi'], .1), text2=mix(O['text'], O['muted'], .5), dot=mix(O['line'], O['muted'], .3),
+              muted2=mix(O['muted'], O['line'], .4), acchi=mix(O['acc'], O['hi'], .4), view=mix(O['void'], O['base'], .5), name=T['name'],
+              hair=O['hair'].replace(',', ', '), strongr=rgbs(O['strong']), voidr=rgbs(O['void']), baser=rgbs(O['base']), liner=rgbs(O['line']),
+              textr=rgbs(O['text']), deepr=rgbs(O['deep']), panelr=rgbs(O['panel']), fd=T['fd'], fm=T['fm'], fb=T['fb'])
+    return tk
+def custom_os(O, c):
+    """apply hand-picked colours (friendly keys) and derive the shades that go with them"""
+    O = dict(O)
+    if 'background' in c:
+        v = c['background']; t = c.get('text', O['text'])
+        O.update(void=v, base=mix(v, t, .05), panel=mix(v, t, .08), track=mix(v, t, .12), line=mix(v, t, .2))
+    if 'text' in c:
+        O.update(text=c['text'], hi=mix(c['text'], '#ffffff', .45), muted=mix(c['text'], O['void'], .45))
+    if 'accent' in c:
+        O.update(acc=c['accent'], hair=','.join(map(str, hx(c['accent']))))
+    if 'highlight' in c:
+        O.update(strong=c['highlight'], deep=mix(c['highlight'], O['void'], .55), onStrong=O['void'] if sum(hx(c['highlight'])) > 380 else O['hi'])
+    if 'warm' in c: O.update(warn=c['warm'])
+    return O
+def ctx(part):
+    """theme, palette and tokens for one part of the desktop"""
+    Tp = THEMES[MIX['parts'].get(part) or ID]
+    Op = custom_os(custom_os(Tp['os'], MIX['custom'].get('all', {})), MIX['custom'].get(part, {}))
+    return Tp, Op, tokens(Tp, Op)
+T0, O0 = T, O
+T, O, tk = ctx('menu')
+def fill(tpl, extra={}):
+    d = {**tk, **extra}
+    return re.sub(r'\{\{(\w+)\}\}', lambda m: str(d[m.group(1)]), tpl)
+# ------------------------------------------------------------------ fonts (shell + GTK need them installed)
+# which installer options are on (~/.config/vesper/installed.json); without that file everything is on
+try: ON = set(json.load(open(f'{CFG}/installed.json'))['options'])
+except Exception: ON = None
+want = lambda opt: ON is None or opt in ON
+SRC_FONTS = next((p for p in (f'{D}/../fonts', f'{D}/../library/fonts') if os.path.isdir(p)), None)
+fdir = f'{HOME}/.local/share/fonts/vesper'; os.makedirs(fdir, exist_ok=True); new = False
+for f in (os.listdir(SRC_FONTS) if SRC_FONTS and want('look.fonts') else []):
+    if not os.path.exists(f'{fdir}/{f}'): shutil.copy(f'{SRC_FONTS}/{f}', fdir); new = True
+if new: run('fc-cache', '-f', fdir)
+# ------------------------------------------------------------------ shell stylesheet
+def shell_css(T, O, tk):
+    global_tk = tk
+    css = re.sub(r'\{\{(\w+)\}\}', lambda m: str(global_tk[m.group(1)]), open(f'{D}/templates/shell.css').read())
+    rad = O['radius']
+    css = re.sub(r'border-radius: (\d+)px', lambda m: m.group(0) if int(m.group(1)) >= 18 else f'border-radius: {min(14, round(int(m.group(1)) * rad))}px', css)
+    if O['fz'] != 1:
+        def scale(rule):
+            if f'"{T["fd"]}"' not in rule: return rule
+            rule = re.sub(r'font-size: ([\d.]+)px', lambda m: f'font-size: {float(m.group(1)) * O["fz"]:.1f}px', rule)
+            return re.sub(r'letter-spacing: ([\d.]+)px', lambda m: f'letter-spacing: {float(m.group(1)) * O["fz"]:.1f}px', rule)
+        css = '}'.join(scale(r) for r in css.split('}'))
+    return css
+RAIL = re.compile(r'vesper-(rail|blade|flyer|burst)')
+menu_rules, rail_rules = shell_css(T, O, tk).split('}'), shell_css(*ctx('rail')).split('}')
+css = '}'.join(rr if RAIL.search(rr.rsplit('*/', 1)[-1].split('{')[0]) else mr for mr, rr in zip(menu_rules, rail_rules))
+css = f'/* generated by vesper-theme {ID} — edit templates/shell.css in the Vesper-OS repo instead */\n' + css
+open(f'{EXT}/stylesheet.css', 'w').write(css)
+# ------------------------------------------------------------------ GTK apps
+T, O, tk = ctx('apps')
+if want('look.gtk-colours'):
+    g = fill(open(f'{D}/templates/gtk.css').read())
+    for d in ('gtk-4.0', 'gtk-3.0'):
+        os.makedirs(f'{HOME}/.config/{d}', exist_ok=True); open(f'{HOME}/.config/{d}/gtk.css', 'w').write(g)
+    G = lambda *a: run('gsettings', 'set', *a)
+    G('org.gnome.desktop.interface', 'gtk-theme', O['yaru']); G('org.gnome.desktop.interface', 'accent-color', O['accent'])
+    G('org.gnome.desktop.wm.preferences', 'titlebar-font', f'{T["fd"]} Bold 11')
+T, O, tk = ctx('wallpaper')
+# ------------------------------------------------------------------ wallpaper shader (+ still for Remote Desktop / lock screen)
+v3 = lambda c: 'vec3(%.3f, %.3f, %.3f)' % tuple(x / 255 for x in hx(c))
+w = fill(open(f'{D}/templates/wall.glsl').read(), dict(w_voidc=v3(O['void']), w_graph=v3(O['base']), w_violet=v3(O['strong']), w_laven=v3(O['acc']), w_silver=v3(O['text']), wall='%.2f' % O['wall']))
+import hashlib
+_wc = {**MIX['custom'].get('all', {}), **MIX['custom'].get('wallpaper', {})}
+scene = f"th-{MIX['parts'].get('wallpaper') or ID}" + (('-' + hashlib.md5(json.dumps(_wc, sort_keys=True).encode()).hexdigest()[:6]) if _wc else '')
+open(f'{EXT}/shaders/{scene}.glsl', 'w').write(w)
+still = f'{EXT}/stills/{scene}.png'
+if want('look.wallpaper-stills') and (not os.path.exists(still) or os.path.getmtime(still) < os.path.getmtime(f'{EXT}/shaders/{scene}.glsl') - 1):
+    r = run(f'{D}/render-still.sh', f'{EXT}/shaders/{scene}.glsl', still)
+    if r.returncode: print('still render failed (wallpaper still works):', r.stderr[-300:])
+run('gsettings', '--schemadir', f'{EXT}/schemas', 'set', 'org.gnome.shell.extensions.vesper', 'wallpaper-scene', scene)
+# ------------------------------------------------------------------ window open/close glitch colour (Burn My Windows)
+T, O, tk = ctx('effects')
+gl = T['gl'].split(',') if not ({**MIX['custom'].get('all', {}), **MIX['custom'].get('effects', {})}).get('accent') else list(map(str, hx(O['acc']))); pdir = f'{HOME}/.config/burn-my-windows/profiles'
+for f in ('vesper-glitch.conf', 'vesper-glitch-open.conf'):
+    p = f'{pdir}/{f}'
+    if os.path.exists(p):
+        s = open(p).read()
+        s = re.sub(r'glitch-color=.*', f"glitch-color='rgb({gl[0]},{gl[1]},{gl[2]})'", s)
+        s = re.sub(r'glitch-strength=.*', f'glitch-strength={O["bmw"]}', s)
+        open(p, 'w').write(s)
+# ------------------------------------------------------------------ terminal (kitty)
+T, O, tk = ctx('terminal')
+kc = f'{HOME}/.config/kitty'
+if os.path.isdir(kc) and want('look.terminal'):
+    open(f'{kc}/vesper-theme.conf', 'w').write(f"""# generated by vesper-theme {ID}
+background {O['void']}
+foreground {O['text']}
+selection_background {O['deep']}
+selection_foreground {O['hi']}
+cursor {O['acc']}
+cursor_text_color {O['void']}
+url_color {O['acc']}
+wayland_titlebar_color {O['base']}
+visual_bell_color {O['deep']}
+active_border_color {O['strong']}
+inactive_border_color {O['line']}
+active_tab_foreground {O['hi']}
+active_tab_background {O['deep']}
+inactive_tab_foreground {O['muted']}
+inactive_tab_background {O['base']}
+tab_bar_background {O['void']}
+color0 {O['base']}
+color8 {O['line']}
+color5 {O['acc']}
+color13 {mix(O['acc'], O['hi'], .35)}
+color7 {O['text']}
+color15 {O['hi']}
+""")
+    k = open(f'{kc}/kitty.conf').read()
+    if 'include vesper-theme.conf' not in k: open(f'{kc}/kitty.conf', 'a').write('\n# colours from the current Vesper theme (vesper-theme)\ninclude vesper-theme.conf\n')
+    run('pkill', '-USR1', '-x', 'kitty')
+T, O, tk = ctx('menu')
+def colors(O, tk): return {k: list(hx(v)) for k, v in dict(acc=O['acc'], strong=O['strong'], acchi=tk['acchi'], muted=O['muted'], text=O['text'], hi=O['hi'], base=O['base'], void=O['void'], warm=O['warn']).items()}
+# ------------------------------------------------------------------ shared state: glitch colour for the shell, default theme for the game library
+json.dump({'id': ID, 'name': T['name'], 'glitch': [int(x) for x in gl], 'calm': 1 if O['bmw'] >= 2.8 else .8, 'acc': O['acc'],
+           'colors': colors(O, tk), 'parts': {p: colors(*ctx(p)[1:]) for p in PARTS}, 'mixed': bool(MIX['parts'] or MIX['custom'])}, open(f'{CFG}/theme.json', 'w'))
+open(f'{D}/current.js', 'w').write(f"window.VESPER_CURRENT = '{ID}';\n")
+os.makedirs(f'{HOME}/.cache/vesper', exist_ok=True); open(f'{HOME}/.cache/vesper/theme-switched', 'w').close()
+# ------------------------------------------------------------------ reload shell extension (stylesheet + wallpaper) and window effects
+# The shell extension watches the theme-switched flag (written above) and recolours itself in place, deleting the
+# flag when done. Only if nothing picks it up (an older copy of the extension is running) fall back to the old
+# off-and-on reload. Burn My Windows re-reads its effect profiles when its active-profile key changes.
+if '--no-reload' not in sys.argv:
+    flag = f'{HOME}/.cache/vesper/theme-switched'
+    for _ in range(30):
+        if not os.path.exists(flag): break
+        time.sleep(.1)
+    if os.path.exists(flag):
+        run('gnome-extensions', 'disable', 'vesper@vesper-os'); time.sleep(.6); run('gnome-extensions', 'enable', 'vesper@vesper-os')
+    BMW = ['gsettings', '--schemadir', f'{HOME}/.local/share/gnome-shell/extensions/burn-my-windows@schneegans.github.com/schemas']
+    cur = run(*BMW, 'get', 'org.gnome.shell.extensions.burn-my-windows', 'active-profile').stdout.strip()
+    if cur:
+        run(*BMW, 'set', 'org.gnome.shell.extensions.burn-my-windows', 'active-profile', 'vesper-reload')
+        run(*BMW, 'set', 'org.gnome.shell.extensions.burn-my-windows', 'active-profile', cur.strip("'"))
+print(f'theme: {T["name"]} ({T["like"]})')

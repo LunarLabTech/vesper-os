@@ -1,0 +1,16 @@
+#!/bin/bash
+# vesper-sound [on|off|toggle|status] — ONE switch for every sound effect on the Vesper desktop:
+# shell UI + window glitches + desktop typing (the extension's 'sounds' key), the game library page (themes/sound.js),
+# the Unit-status engine hum, and GNOME's own event sounds.
+EXT=$HOME/.local/share/gnome-shell/extensions/vesper@vesper-os
+G="gsettings --schemadir $EXT/schemas"
+cur=$($G get org.gnome.shell.extensions.vesper sounds)
+case "${1:-toggle}" in
+  on) v=true;; off) v=false;; toggle) [ "$cur" = true ] && v=false || v=true;; status) echo "$cur"; exit 0;;
+  *) echo "usage: vesper-sound [on|off|toggle|status]"; exit 1;;
+esac
+$G set org.gnome.shell.extensions.vesper sounds $v
+gsettings set org.gnome.desktop.sound event-sounds $v
+gsettings set org.gnome.desktop.sound input-feedback-sounds false
+T=$HOME/.local/share/vesper/themes; [ -d "$T" ] && echo "window.VESPER_SOUND = $v;" > "$T/sound.js"
+echo "sound effects: $([ $v = true ] && echo ON || echo OFF)"

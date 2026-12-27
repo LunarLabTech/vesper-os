@@ -1,0 +1,283 @@
+{
+ "_comment": "Home menu (Super+G). Each item may carry \"needs\": an option id from options.yaml; the installer drops items whose option is off. Item types: app (desktop id), uri, cmd (argv, ~/ expanded), folder (path), service (systemd --user unit to start/stop), action (lock, logout, pause-all, resume-all, sound-toggle), unit (the Unit status page). Edit freely; the menu re-reads this file every time it opens.",
+ "categories": [
+  {
+   "id": "games",
+   "title": "Games",
+   "needs": "gaming.menu",
+   "items": [
+    {
+     "label": "Game Mode",
+     "type": "cmd",
+     "cmd": [
+      "~/.local/bin/vesper-gamemode",
+      "on"
+     ],
+     "icon": "applications-games",
+     "desc": "Pause background jobs and the live wallpaper while you play.",
+     "needs": "gaming.gamemode"
+    },
+    {
+     "label": "Game library",
+     "type": "app",
+     "id": "vesper-library.desktop",
+     "icon": "applications-games",
+     "desc": "Your Steam library with art, achievements and a Play/Stop button.",
+     "needs": "gaming.library"
+    },
+    {
+     "label": "Steam",
+     "type": "app",
+     "id": "steam.desktop",
+     "icon": "steam",
+     "desc": "Open Steam."
+    },
+    {
+     "label": "Steam downloads",
+     "type": "uri",
+     "uri": "steam://open/downloads",
+     "icon": "folder-download",
+     "desc": "See what Steam is downloading."
+    }
+   ]
+  },
+  {
+   "id": "learn",
+   "title": "Learn",
+   "needs": "study.menu",
+   "items": [
+    {
+     "label": "Learning galaxy",
+     "type": "app",
+     "id": "vesper-orrery.desktop",
+     "icon": "applications-science",
+     "desc": "Your subjects as planets; open one to see its tutor, progress and files.",
+     "needs": "study.orrery"
+    },
+    {
+     "label": "Study hall",
+     "type": "uri",
+     "uri": "{study_hall_url}",
+     "icon": "user-available",
+     "desc": "Talk to the lead tutor (set the link in ~/.config/vesper/study.json).",
+     "needs": "study.tutors"
+    },
+    {
+     "label": "Study notebook",
+     "type": "folder",
+     "path": "~/Studio/Team",
+     "icon": "folder-documents",
+     "desc": "Shared notes, plans and progress the tutors keep.",
+     "needs": "study.tutors"
+    }
+   ]
+  },
+  {
+   "id": "projects",
+   "title": "Projects",
+   "items": [
+    {
+     "label": "Orrery",
+     "type": "app",
+     "id": "vesper-orrery.desktop",
+     "icon": "applications-science",
+     "desc": "Browse any folder as a solar system.",
+     "needs": "apps.orrery"
+    },
+    {
+     "label": "Projects folder",
+     "type": "folder",
+     "path": "~/Projects",
+     "icon": "folder-development",
+     "desc": "Your projects."
+    },
+    {
+     "label": "VS Code",
+     "type": "app",
+     "id": "code.desktop",
+     "icon": "vscode",
+     "desc": "Code editor (if installed)."
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "title": "AI Studio",
+   "needs": "ai.menu",
+   "items": [
+    {
+     "label": "LM Studio",
+     "type": "app",
+     "id": "lm-studio.desktop",
+     "icon": "applications-science",
+     "desc": "Run local language models (if installed)."
+    },
+    {
+     "label": "ComfyUI",
+     "type": "uri",
+     "uri": "http://127.0.0.1:8188",
+     "icon": "applications-graphics",
+     "desc": "Local image generation (if installed)."
+    }
+   ]
+  },
+  {
+   "id": "media",
+   "title": "Media",
+   "items": [
+    {
+     "label": "Music",
+     "type": "folder",
+     "path": "~/Music",
+     "icon": "folder-music",
+     "desc": "Your music."
+    },
+    {
+     "label": "Pictures",
+     "type": "folder",
+     "path": "~/Pictures",
+     "icon": "folder-pictures",
+     "desc": "Your pictures."
+    },
+    {
+     "label": "Screenshots",
+     "type": "folder",
+     "path": "~/Pictures/Screenshots",
+     "icon": "folder-pictures",
+     "desc": "Screenshots (Print Screen)."
+    },
+    {
+     "label": "Videos",
+     "type": "folder",
+     "path": "~/Videos",
+     "icon": "folder-videos",
+     "desc": "Your videos."
+    }
+   ]
+  },
+  {
+   "id": "themes",
+   "title": "Themes",
+   "needs": "look.themes",
+   "items": [
+    {
+     "label": "Vesper — violet HUD",
+     "type": "cmd",
+     "cmd": [
+      "~/.local/bin/vesper-theme",
+      "vesper"
+     ],
+     "icon": "preferences-desktop-theme",
+     "desc": "Dark glass, silver lines, violet light."
+    },
+    {
+     "label": "Ivory Edge — white & gold",
+     "type": "cmd",
+     "cmd": [
+      "~/.local/bin/vesper-theme",
+      "ivory"
+     ],
+     "icon": "preferences-desktop-theme",
+     "desc": "Bright ivory panels with warm gold accents."
+    },
+    {
+     "label": "Lunar Lab — clean sci-fi",
+     "type": "cmd",
+     "cmd": [
+      "~/.local/bin/vesper-theme",
+      "lunar"
+     ],
+     "icon": "preferences-desktop-theme",
+     "desc": "Cool white and teal, like a moon-base lab."
+    },
+    {
+     "label": "Neon Grid — night city",
+     "type": "cmd",
+     "cmd": [
+      "~/.local/bin/vesper-theme",
+      "neon"
+     ],
+     "icon": "preferences-desktop-theme",
+     "desc": "Yellow and cyan neon on black."
+    },
+    {
+     "label": "Deep Space — starship bridge",
+     "type": "cmd",
+     "cmd": [
+      "~/.local/bin/vesper-theme",
+      "deep"
+     ],
+     "icon": "preferences-desktop-theme",
+     "desc": "Navy and amber bridge consoles."
+    }
+   ]
+  },
+  {
+   "id": "system",
+   "title": "System",
+   "items": [
+    {
+     "label": "Unit status",
+     "type": "unit",
+     "icon": "utilities-system-monitor",
+     "desc": "CPU, memory, temperature, disk and network at a glance."
+    },
+    {
+     "label": "Lock screen",
+     "type": "action",
+     "action": "lock",
+     "icon": "system-lock-screen",
+     "desc": "Lock the screen."
+    },
+    {
+     "label": "Log out",
+     "type": "action",
+     "action": "logout",
+     "icon": "system-log-out",
+     "desc": "End the session."
+    },
+    {
+     "label": "Pause all jobs",
+     "type": "action",
+     "action": "pause-all",
+     "icon": "media-playback-pause",
+     "desc": "Run the pause hooks from ~/.config/vesper/shell.json (stop background work before gaming)."
+    },
+    {
+     "label": "Resume jobs",
+     "type": "action",
+     "action": "resume-all",
+     "icon": "media-playback-start",
+     "desc": "Run the resume hooks from ~/.config/vesper/shell.json."
+    },
+    {
+     "label": "Files",
+     "type": "app",
+     "id": "org.gnome.Nautilus.desktop",
+     "icon": "system-file-manager",
+     "desc": "File manager."
+    },
+    {
+     "label": "Terminal",
+     "type": "app",
+     "id": "kitty.desktop",
+     "icon": "utilities-terminal",
+     "desc": "Terminal (Super+Return)."
+    },
+    {
+     "label": "Sound effects",
+     "type": "action",
+     "action": "sound-toggle",
+     "icon": "audio-volume-high"
+    },
+    {
+     "label": "Settings",
+     "type": "app",
+     "id": "org.gnome.Settings.desktop",
+     "icon": "preferences-system",
+     "desc": "System settings."
+    }
+   ]
+  }
+ ]
+}

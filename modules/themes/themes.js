@@ -1,0 +1,33 @@
+/* Vesper themes — one file read by the game library and (next) the desktop.
+   Each theme borrows an ART DIRECTION (palette, type, shape language), never a game's content.
+   ink = darkest panel colour, ink2 = raised panel, hi = bright text, tx = body text, dim = labels, mut = hints,
+   ln = hairline/line colour (r,g,b), acc = theme accent, acc2 = second accent, gl = window/switch glitch colour (r,g,b),
+   fd/fm/fb = display / numbers / body font, fz/fzm = size multipliers for display / numbers (wide fonts get < 1),
+   sk = slant of Versus stripes and tags, cut = chamfer size of buttons (0 = square, "pill" = rounded). */
+window.VESPER_THEMES = {
+  vesper: { name: 'VESPER', sub: 'graphite & violet HUD — the default', like: 'dark glass sci-fi terminal',
+    ink: '#0b0a10', ink2: '#14121b', hi: '#efedf5', tx: '#c8c5d3', dim: '#8a8698', mut: '#55525f', ln: '200,197,211',
+    acc: '#a99bff', acc2: '#5a46c8', gl: '169,155,255',
+    fd: 'Rajdhani', fm: 'Share Tech Mono', fb: 'Inter', fz: 1, fzm: 1, sk: 12, cut: 8 ,
+    os: { void: '#0d0c12', base: '#16141d', panel: '#1d1a26', line: '#3a3550', track: '#2a2638', muted: '#9894a8', text: '#cfcbd9', hi: '#e4e1ec', acc: '#a99bff', strong: '#7c5cff', deep: '#4b3a9a', onStrong: '#ffffff', hair: '169,155,255', ok: '#7fe0c0', warn: '#ffc46b', alert: '#ff6f8a', radius: 1, fz: 1, yaru: 'Yaru-purple-dark', accent: 'purple', bmw: 2.8, wall: 1 } },
+  ivory: { name: 'IVORY EDGE', sub: 'ivory & gold on warm black · thin ornate lines · serif caps', like: 'ornate ivory sci-fi fantasy',
+    ink: '#130f0a', ink2: '#201a13', hi: '#f6f0e4', tx: '#d9d0bf', dim: '#9a8e7b', mut: '#5e5548', ln: '222,204,168',
+    acc: '#e3c486', acc2: '#8c6a34', gl: '236,206,146',
+    fd: 'Marcellus', fm: 'Cormorant Garamond', fb: 'Inter', fz: .9, fzm: 1.05, sk: 6, cut: 0 ,
+    os: { void: '#100d09', base: '#1a1510', panel: '#231d16', line: '#4a3f30', track: '#2e271e', muted: '#a89b86', text: '#dcd3c3', hi: '#ece4d4', acc: '#e0c48c', strong: '#b8924e', deep: '#6e5428', onStrong: '#140f0a', hair: '222,204,168', ok: '#a3d4a8', warn: '#e8b45a', alert: '#e8806e', radius: .5, fz: .92, yaru: 'Yaru-yellow-dark', accent: 'yellow', bmw: 2.2, wall: 1 } },
+  lunar: { name: 'LUNAR LAB', sub: 'clinical white & cyan · upright, rounded, precise', like: 'clean lunar research lab',
+    ink: '#0c141d', ink2: '#17222e', hi: '#f3f7fb', tx: '#cbd5df', dim: '#7f8e9c', mut: '#4d5864', ln: '196,214,232',
+    acc: '#62cfff', acc2: '#1d6fa8', gl: '120,214,255',
+    fd: 'Exo 2', fm: 'Michroma', fb: 'Inter', fz: .86, fzm: .62, sk: 0, cut: 'pill' ,
+    os: { void: '#0b1118', base: '#111a23', panel: '#18232f', line: '#33465a', track: '#22303e', muted: '#93a3b3', text: '#cdd7e1', hi: '#e3ebf2', acc: '#7ad2ff', strong: '#2f97d6', deep: '#1d5f8c', onStrong: '#ffffff', hair: '160,205,235', ok: '#7fe0c0', warn: '#ffc46b', alert: '#ff7a8a', radius: 2, fz: .92, yaru: 'Yaru-blue-dark', accent: 'blue', bmw: 2.2, wall: 1 } },
+  neon: { name: 'NEON GRID', sub: 'acid yellow, red & cyan · hard chamfers · street tech', like: 'neon night-city street tech',
+    ink: '#08080a', ink2: '#131315', hi: '#f6f3e6', tx: '#d3cebf', dim: '#8d887a', mut: '#57534a', ln: '246,236,90',
+    acc: '#fcee0a', acc2: '#ff2a55', gl: '0,240,255',
+    fd: 'Chakra Petch', fm: 'Share Tech Mono', fb: 'Chakra Petch', fz: .86, fzm: 1, sk: 15, cut: 14 ,
+    os: { void: '#0a0a0b', base: '#121214', panel: '#1a1a1d', line: '#3f3c24', track: '#26251a', muted: '#a39e88', text: '#d8d3c1', hi: '#e9e4d0', acc: '#ecdc4e', strong: '#ad9c12', deep: '#6b5f00', onStrong: '#121214', hair: '236,220,78', ok: '#46d8cc', warn: '#ffb000', alert: '#ff5470', radius: 0, fz: .9, yaru: 'Yaru-yellow-dark', accent: 'yellow', bmw: 3.0, wall: 1 } },
+  deep: { name: 'DEEP SPACE', sub: 'navy, teal & amber · starship bridge HUD', like: 'space & sci-fi game art direction',
+    ink: '#050b1a', ink2: '#0d1732', hi: '#ebf2ff', tx: '#c3cee2', dim: '#76849e', mut: '#46526a', ln: '150,214,222',
+    acc: '#ffb454', acc2: '#2f8f9d', gl: '120,224,214',
+    fd: 'Orbitron', fm: 'Share Tech Mono', fb: 'Exo 2', fz: .76, fzm: 1, sk: 9, cut: 10 ,
+    os: { void: '#060b17', base: '#0b1222', panel: '#111a30', line: '#26375a', track: '#18233c', muted: '#8e9bb4', text: '#c9d3e6', hi: '#e2e9f6', acc: '#ffb860', strong: '#b8732a', deep: '#6e4518', onStrong: '#0b1222', hair: '150,214,222', ok: '#6fe0d0', warn: '#ffd27a', alert: '#ff7a7a', radius: 1, fz: .78, yaru: 'Yaru-dark', accent: 'orange', bmw: 2.4, wall: 1 } },
+};
