@@ -18,7 +18,7 @@
 
 presets:
   full:      {title: "Full", what: "Everything on. Best on a recent PC with a decent GPU."}
-  light:     {title: "Light (old laptop)", what: "The look and the menus, but no animated wallpaper, no AI, fewer effects. Runs on a 2011-era laptop.",
+  light:     {title: "Light (old laptop)", what: "The look and the menus, but no animated wallpaper, no AI, fewer effects. Made for old laptops (tested in a VM set up like a 2011 laptop: 2 slow cores, 4 GB RAM, no graphics card; not yet on a real one).",
               disable: [look.wallpaper-live, look.blur, look.window-effects, look.wallpaper-stills, ai.local-llm, ai.game-text, study.hermes, gaming.art-hd, shell.startup-sound]}
   no-ai:     {title: "No AI", what: "Everything except the parts that use AI models. Good for PCs without a strong GPU.",
               disable: [ai.local-llm, ai.game-text, study.hermes, study.tutors, study.menu, ai.menu]}

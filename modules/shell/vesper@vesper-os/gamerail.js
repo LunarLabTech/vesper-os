@@ -228,9 +228,11 @@ export class GameRail {
         if (this._status) this._status.place(m, BX + 2, bTop + SL - 6);
         // drawers live between the status block and the tip
         const vTop = bTop + SL + (this._status ? statusH - 2 : 18), vH = bladeH - (vTop - bTop) - TIP - 6;
-        this._view.set_position(BX + 6, vTop); this._view.set_size(BW + 40, vH);
-        this._view.set_clip(-8, -6, AREA, vH + 12);
         this._fits = inner <= vH;
+        // when the apps don't all fit, show only whole drawers (no half-cut drawer at the bottom); the rest scrolls
+        const vis = this._fits ? vH : Math.max(PITCH + 4, Math.floor((vH - 4) / PITCH) * PITCH + 4);
+        this._view.set_position(BX + 6, vTop); this._view.set_size(BW + 40, vis);
+        this._view.set_clip(-8, -6, AREA, vis + (this._fits ? 12 : 2));   // not fitting: no margin, so the next drawer doesn't peek out
         this._contentH = inner;
         this._order.forEach((r, i) => {
             const y = i * PITCH + (this._fits ? Math.round((vH - inner) / 2) : 2);
@@ -238,7 +240,7 @@ export class GameRail {
             else r.w.ease({x: 0, y, duration: 260, mode: E.EASE_OUT_QUAD});
         });
         this._tip.set_position(BX + BW / 2 - 18, bTop + bladeH - TIP + 6); this._tip.set_size(36, 36);
-        this._more[0].set_position(BX + BW / 2 - 5, vTop - 14); this._more[1].set_position(BX + BW / 2 - 5, vTop + vH);
+        this._more[0].set_position(BX + BW / 2 - 5, vTop - 14); this._more[1].set_position(BX + BW / 2 - 5, vTop + vis);
         this._sweepRange = [bTop + 10, bTop + bladeH - TIP];
         this._scrollTo(this._fits ? 0 : this._scroll, false);
     }
