@@ -38,13 +38,13 @@ No part needs AI or a GPU unless its description says so.
 | | |
 |---|---|
 | **Check your version** | Run `gnome-shell --version`. It must print `GNOME Shell 50` or `50.x`. "GNOME 50" in this README means the same thing. |
-| **Tested** | Ubuntu 26.04 desktop (GNOME Shell 50), fresh install in a virtual machine, 2026-12-27: all four presets install, work after logging out and in, and uninstall back to the stock Ubuntu desktop. |
+| **Tested** | Ubuntu 26.04 desktop (GNOME Shell 50), fresh install in a virtual machine, 2026-12-27: all four presets install, work after logging out and in, and uninstall back to the stock Ubuntu desktop. Coldwave (optional) was tested the same way on 2026-12-29: install, reinstall and uninstall, with the cassette, deck and Tidehouse working; the uninstall kept the user's `Music/Coldwave`. |
 | **Partly works** | Fedora 44 Workstation (GNOME 50), tested in a virtual machine: options that need apt packages are skipped and named; the rest installs and uninstalls. |
 | **Refused on purpose** | Any GNOME older than 50, for example Debian 13 (GNOME 48), tested in a virtual machine: the installer stops and changes nothing. |
 | **Not tested** | Other Ubuntu versions, other distributions, real hardware other than the author's PC, ARM computers (everything was tested on ordinary 64-bit Intel/AMD PCs; Vesper has no compiled code, but ARM was never tried), KDE or other desktops (it will not work there: it needs GNOME Shell). |
 | **CPU / GPU / RAM** | No graphics card is required: the test VM had none (software drawing) and 12 GB of RAM, and Full still ran. The *Light* preset is meant for old laptops. It was tested in a VM set up like a 2011 laptop (2 cores capped to about 70 % of one modern core, 4 GB RAM, no graphics card, 1280×800): install took 101 s, the desktop sat at 85 % idle CPU, and 1.5 GB RAM stayed free in a live session. Not yet tried on a real old laptop. Ubuntu 26.04 itself needs a 64-bit CPU and at least 4 GB RAM; an SSD helps most. On short screens the side rail shows as many whole app drawers as fit and scrolls the rest (mouse wheel or touchpad). |
 | **Disk space** | *Minimal*: about 270 MB (including its apt packages). *Full*: about 1.8 GB in total; 720 MB of that is a headless browser used once to draw wallpaper pictures (untick "Pre-rendered wallpaper stills" in the *Look & feel* group to skip it). The installer downloads it itself: `pip` puts Playwright into `~/.local/share/vesper/venv` and Playwright fetches its Chromium into `~/.cache/ms-playwright`; you install nothing for it by hand. |
-| **Internet** | Needed while installing (apt packages, two extensions from extensions.gnome.org, the headless browser, optional Quran text). After that only the game library uses it (Steam artwork). |
+| **Internet** | Needed while installing (apt packages, two extensions from extensions.gnome.org, the headless browser, optional Quran text). After that only the game library uses it (Steam artwork). Coldwave needs it once while installing (Electron from GitHub, about 110 MB, and the demo songs from Wikimedia Commons, about 60 MB); after that it plays offline. |
 
 ## What you need first
 
