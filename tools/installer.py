@@ -288,6 +288,30 @@ def step_apps_orrery(ctx):
                                            {'path': '~/Projects', 'role': 'MAKE', 'hue': [190, 120, 255]}]}, keep=True)
 
 
+def step_apps_coldwave(ctx):
+    dst = SHARE / 'coldwave'
+    put(REPO / 'modules/coldwave/app', dst / 'app')
+    put(REPO / 'modules/coldwave/coldwave', dst / 'coldwave')
+    if not DRY: os.chmod(dst / 'coldwave', 0o755)
+    sh('python3', REPO / 'modules/coldwave/fetch.py', dst, *(['--no-songs'] if ctx.get('coldwave_no_songs') else []), quiet=False, check=True)
+    STATE['files'].append(str(dst / 'electron'))
+    sb = dst / 'electron/chrome-sandbox'                               # Electron's sandbox helper must belong to root (Ubuntu blocks the other sandbox)
+    if not DRY and sb.exists() and (sb.stat().st_uid != 0 or not sb.stat().st_mode & 0o4000):
+        say('Coldwave: Electron needs its sandbox helper owned by root; sudo asks for your password once.')
+        sh('sudo', 'sh', '-c', f'chown root:root "{sb}" && chmod 4755 "{sb}"', quiet=False)
+    put(dst / 'coldwave', BIN / 'coldwave', link=True)
+    p = HOME / '.local/share/applications/coldwave.desktop'           # the rail hides this entry: Coldwave has its own cassette there
+    if not DRY:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(f'[Desktop Entry]\nType=Application\nName=Coldwave\nComment=Music deck on the Vesper rail\nExec={dst}/coldwave --show\n'
+                     f'Icon={dst}/app/icon/icon-256.png\nStartupWMClass=coldwave\nCategories=AudioVideo;Audio;Player;\n')
+    STATE['files'].append(str(p))
+    user_unit('coldwave.service', f'[Unit]\nDescription=Coldwave music deck (lives on the Vesper rail)\nPartOf=graphical-session.target\nAfter=graphical-session.target\n\n'
+              f'[Service]\nExecStart={dst}/coldwave --background\nRestart=on-failure\nRestartSec=4\n\n[Install]\nWantedBy=graphical-session.target\n')
+    keybinding('coldwave-deck', f'{dst}/coldwave --deck', '<Super><Shift>m')
+    keybinding('coldwave-tidehouse', f'{dst}/coldwave --cmd=tidehouse', '<Super><Shift>o')
+
+
 def step_study_notebook(ctx):
     jwrite(CFG / 'study.json', {'student_context': ctx.get('student_context') or SPEC_STUDY['student_defaults']['student_context'],
                                 'life_rules': ctx.get('life_rules') or SPEC_STUDY['student_defaults']['life_rules'],
@@ -320,7 +344,7 @@ MAYBE_MADE = ['.config/gtk-3.0', '.config/gtk-4.0', '.config/kitty', '.config/bu
               '.config/systemd/user', '.config/systemd', '.local/bin', '.local/share/applications', '.local/share/fonts',
               '.local/share/gnome-shell/extensions', '.local/share/gnome-shell', '.local/share/systemd/timers', '.local/share/systemd']
 ORDER = ['look.fonts', 'look.themes', 'look.wallpaper-stills', 'look.gtk-colours', 'look.icons-cursor', 'look.terminal', 'look.blur', 'look.window-effects',
-         'shell.extension', 'gaming.library', 'gaming.helper', 'gaming.art-hd', 'gaming.gamemode', 'apps.orrery',
+         'shell.extension', 'gaming.library', 'gaming.helper', 'gaming.art-hd', 'gaming.gamemode', 'apps.orrery', 'apps.coldwave',
          'study.notebook', 'study.tutors', 'study.orrery', 'study.faith-islam', 'ai.local-llm']
 SPEC_STUDY = yaml.safe_load(open(REPO / 'modules/study/tutors.yaml'))
 

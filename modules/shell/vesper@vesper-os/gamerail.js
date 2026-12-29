@@ -99,6 +99,15 @@ export class GameRail {
         this._tip.connect('notify::hover', () => this._tipHover());
         this._rail.add_child(this._tip);
 
+        // Coldwave music cassette at the bottom of the rail, only when Coldwave is installed (optional module apps.coldwave).
+        // Loaded on its own: if it fails, the rail carries on without it.
+        if (GLib.file_test(GLib.build_filenamev([GLib.get_user_data_dir(), 'vesper', 'coldwave', 'coldwave']), GLib.FileTest.EXISTS))
+            import('./coldwave.js').then(mod => {
+                if (this._dead) return;
+                try { this._cw = new mod.ColdwaveRail(); this._rail.add_child(this._cw.actor); this._layout(false); }
+                catch (e) { logError(e, 'vesper: coldwave cassette'); this._cw = null; }
+            }).catch(e => logError(e, 'vesper: coldwave module'));
+
         this._more = [new St.Label({text: '▲', style_class: 'vesper-rail-more', opacity: 0}), new St.Label({text: '▼', style_class: 'vesper-rail-more', opacity: 0})];
         this._more.forEach(l => this._rail.add_child(l));
 
@@ -153,7 +162,7 @@ export class GameRail {
     _apps() {
         const favs = AppFavorites.getAppFavorites().getFavorites();
         const running = Shell.AppSystem.get_default().get_running().filter(a => !favs.includes(a));
-        return [...favs, ...running];
+        return [...favs, ...running].filter(a => a.get_id() !== 'coldwave.desktop');   // Coldwave has its own cassette
     }
 
     _queue() {
@@ -221,7 +230,9 @@ export class GameRail {
         // the clock + status icons sit inside it, at the top, above the app drawers
         const top = this._status ? 14 : 40;
         const statusH = this._status ? this._status.height + 10 : 0;
-        const maxH = m.height - top - 14;
+        const cwH = this._cw ? this._cw.actor.height + 22 : 0;
+        const maxH = m.height - top - 14 - cwH;
+        if (this._cw) this._cw.place(BX - 1, m.height - this._cw.actor.height - 16);
         const bladeH = Math.min(maxH, SL + 30 + statusH + inner + TIP + 14);
         const bTop = top;
         this._blade.set_position(BX, bTop); this._blade.set_size(BW + 3, bladeH); this._blade.queue_repaint();
@@ -404,6 +415,7 @@ export class GameRail {
         try { this._menuObj?.destroy(); } catch (e) {}   // the menu may already be gone; never let that abort the cleanup
         this._menuObj = null;
         this._label.destroy();
+        try { this._cw?.destroy(); } catch (e) { logError(e, 'vesper: coldwave cleanup'); } this._cw = null;
         try { this._status?.destroy(); } catch (e) { logError(e, 'vesper: rail status cleanup'); } this._status = null;
         Main.layoutManager.removeChrome(this._rail); this._rail.destroy();
         Main.layoutManager.removeChrome(this._strut); this._strut.destroy();

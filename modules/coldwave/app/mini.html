@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Coldwave mini</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; user-select:none; }
+  html, body { height:100%; overflow:hidden; background:transparent; font-family:"Segoe UI Variable", "Segoe UI", sans-serif; color:#eef4f8; }
+  #m { position:fixed; inset:0; border-radius:10px; overflow:hidden; background:#12181e; border:1px solid rgba(255,255,255,.2); cursor:grab; }
+  #m.drag { cursor:grabbing; }
+  #art { position:absolute; left:0; top:0; height:100%; aspect-ratio:1; object-fit:cover; pointer-events:none; background:#1c252d; }
+  #art:not([src]) { visibility:hidden; }
+  #txt { position:absolute; left:calc(100vh + 10px); right:10px; top:50%; transform:translateY(-50%); pointer-events:none; }
+  #txt div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.3; }
+  #t { font-size:13px; font-weight:600; } #a { font-size:11px; color:rgba(214,234,246,.65); }
+  #c { position:absolute; right:6px; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:2px; }
+  button { width:28px; height:28px; border:0; border-radius:50%; background:none; color:inherit; cursor:pointer; display:grid; place-items:center; flex-shrink:0; }
+  button:hover { background:rgba(255,255,255,.2); } button:focus-visible { outline:2px solid #a6ecff; }
+  svg { width:16px; height:16px; fill:currentColor; pointer-events:none; }
+  #bar { position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.15); pointer-events:none; }
+  #fill { height:100%; background:#a6ecff; transform-origin:left; transform:scaleX(0); }
+  #vol { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:3px 9px; border-radius:8px; font-size:12px; background:rgba(0,0,0,.8); opacity:0; transition:opacity .2s; pointer-events:none; }
+  #vol.show { opacity:1; }
+  /* strip: text gives way to the buttons */
+  body.strip #txt { right:126px; }
+  body.strip.narrow #txt { display:none; }
+  /* picture sizes: artwork fills the window, buttons appear on hover */
+  body.pic #art { width:100%; aspect-ratio:auto; }
+  body.pic #txt { left:10px; right:10px; top:auto; bottom:10px; transform:none; text-shadow:0 1px 4px #000; }
+  body.pic #shade { position:absolute; inset:0; background:linear-gradient(transparent 45%, rgba(0,0,0,.75)); pointer-events:none; }
+  body.pic #c { left:0; right:0; top:0; bottom:0; transform:none; justify-content:center; flex-wrap:wrap; align-content:center; background:rgba(8,12,16,.6); opacity:0; transition:opacity .15s; }
+  body.pic #m:hover #c, body.pic #c:focus-within { opacity:1; }
+  body.pic.big #c { gap:8px; background:rgba(8,12,16,.45); } body.pic.big button { width:40px; height:40px; } body.pic.big svg { width:22px; height:22px; }
+  body.tiny #txt { display:none; } body.tiny #prev { display:none; } body.tiny button { width:22px; height:22px; } body.tiny svg { width:13px; height:13px; } body.tiny #c { gap:0; }
+  body.micro .e[data-d=nw], body.micro .e[data-d=ne], body.micro .e[data-d=sw], body.micro .e[data-d=se] { width:9px; height:9px; } body.micro #c { flex-wrap:nowrap !important; } body.micro button { width:18px; height:22px; } body.micro svg { width:11px; height:11px; }
+  /* resize edges and corners */
+  .e { position:absolute; z-index:5; }
+  [data-d=n], [data-d=s] { left:8px; right:8px; height:5px; cursor:ns-resize; } [data-d=e], [data-d=w] { top:8px; bottom:8px; width:5px; cursor:ew-resize; }
+  [data-d*=n] { top:0; } [data-d*=s] { bottom:0; } [data-d*=e] { right:0; } [data-d*=w] { left:0; }
+  [data-d=nw], [data-d=se] { width:16px; height:16px; cursor:nwse-resize; } [data-d=ne], [data-d=sw] { width:16px; height:16px; cursor:nesw-resize; }
+</style></head><body>
+<div id="m">
+  <img id="art" alt=""><div id="shade"></div>
+  <div id="txt"><div id="t">Coldwave</div><div id="a"></div></div>
+  <div id="c">
+    <button id="prev" title="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button id="play" title="Play / pause"><svg viewBox="0 0 24 24"><path id="pp" d="M7 4v16l13-8z"/></svg></button>
+    <button id="next" title="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <button id="back" title="Back to the full player (or double-click)"><svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-5.3 5.3-1.4-1.4L17.6 5H14V3zM3 14h2v3.6l5.3-5.3 1.4 1.4L6.4 19H10v2H3v-7z"/></svg></button>
+  </div>
+  <div id="bar"><div id="fill"></div></div><div id="vol"></div>
+  <i class="e" data-d="n"></i><i class="e" data-d="s"></i><i class="e" data-d="e"></i><i class="e" data-d="w"></i><i class="e" data-d="nw"></i><i class="e" data-d="ne"></i><i class="e" data-d="sw"></i><i class="e" data-d="se"></i>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), M = window.cw.mini;
+function layout() {
+  const w = innerWidth, h = innerHeight, strip = w >= h * 2.6 && w >= 150 && h < 130, c = document.body.classList;
+  c.toggle("strip", strip); c.toggle("narrow", strip && w < h + 210);
+  c.toggle("pic", !strip); c.toggle("tiny", !strip && (w < 124 || h < 60)); c.toggle("micro", !strip && w < 84); c.toggle("big", !strip && w >= 210 && h >= 130);
+}
+addEventListener("resize", layout); layout();
+M.onState(s => {
+  $("t").textContent = s.title; $("a").textContent = s.artist; document.title = `${s.title} · ${s.artist}`;
+  if (s.cover) { if ($("art").getAttribute("src") !== s.cover) $("art").src = s.cover; } else $("art").removeAttribute("src");
+  $("pp").setAttribute("d", s.paused ? "M7 4v16l13-8z" : "M6 4h4v16H6zm8 0h4v16h-4z");
+  $("fill").style.transform = `scaleX(${s.pos})`;
+  if (s.showVol) { $("vol").textContent = Math.round(s.volume * 100) + "%"; $("vol").classList.add("show"); clearTimeout(layout.v); layout.v = setTimeout(() => $("vol").classList.remove("show"), 700); }
+});
+for (const id of ["prev", "play", "next"]) $(id).onclick = () => M.cmd(id);
+$("back").onclick = () => M.close();
+// drag anywhere to move, drag an edge or corner to resize
+let on = false;
+$("m").addEventListener("pointerdown", e => { if (e.button || e.target.closest("button")) return; on = true; $("m").setPointerCapture(e.pointerId); $("m").classList.add("drag"); M.grab(e.target.dataset.d || ""); });
+$("m").addEventListener("pointermove", () => on && M.drag());
+const drop = () => { if (on) { on = false; $("m").classList.remove("drag"); M.drop(); } };
+$("m").addEventListener("pointerup", drop); $("m").addEventListener("lostpointercapture", drop);
+$("m").addEventListener("dblclick", e => { if (!e.target.closest("button")) M.close(); });
+addEventListener("wheel", e => M.cmd(e.deltaY < 0 ? "volup" : "voldn"));
+addEventListener("keydown", e => {
+  if (e.key === "Escape") return M.close();
+  if (e.code === "Space") { e.preventDefault(); if (!e.repeat) M.cmd("play"); }
+  if (e.key === "ArrowRight") M.cmd("next"); if (e.key === "ArrowLeft") M.cmd("prev");
+});
+M.ready();
+</script></body></html>

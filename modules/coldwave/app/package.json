@@ -1,0 +1,7 @@
+{
+ "name": "coldwave",
+ "productName": "Coldwave",
+ "version": "1.0.0",
+ "description": "Coldwave - portable music player",
+ "main": "main.js"
+}

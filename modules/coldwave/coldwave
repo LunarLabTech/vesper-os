@@ -1,0 +1,4 @@
+#!/bin/bash
+# Coldwave, the Vesper music deck. Runs through XWayland: Electron 45 can hang before "ready" on GNOME Wayland.
+cd "$(dirname "$(readlink -f "$0")")/app"
+exec ../electron/electron --ozone-platform=x11 --class=coldwave . "$@"
