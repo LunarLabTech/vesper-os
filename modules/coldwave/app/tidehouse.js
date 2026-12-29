@@ -8,7 +8,7 @@
 const Q = new URLSearchParams(location.search);
 const cv = document.getElementById("c");
 const gl = cv.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: Q.has("shot"), powerPreference: "low-power" });
-let W = 960, H = 540, SC = 2;
+let W = 960, H = 540, SC = 2, budget = +(new URLSearchParams(location.search).get("budget") || 0), budAcc = 0, budN = 0;
 
 /* ---------------- state fed by the deck ---------------- */
 const F = { spec: new Float32Array(64), energy: 0, bass: 0, high: 0, onset: 0, playing: false, progress: 0, dur: 0, id: "", title: "", artist: "",
@@ -385,7 +385,7 @@ function setPalette(p) {
 /* ---------------- size ---------------- */
 function resize() {
   const dw = innerWidth * devicePixelRatio, dh = innerHeight * devicePixelRatio;
-  SC = Math.max(1, Math.round(Math.min(dw / 960, dh / 540))); W = Math.ceil(dw / SC); H = Math.ceil(dh / SC);
+  SC = Math.max(1, Math.round(Math.min(dw / 960, dh / 540))) + (budget >= 1 ? 1 : 0); W = Math.ceil(dw / SC); H = Math.ceil(dh / SC);
   cv.width = W; cv.height = H; cv.style.width = W * SC / devicePixelRatio + "px"; cv.style.height = H * SC / devicePixelRatio + "px";
   gl.viewport(0, 0, W, H); setStyle(curStyle, false); buildShore(F.lights.length ? F.lights : demoLights()); K.y = 0;
 }
@@ -407,8 +407,10 @@ const t0 = performance.now();
 function loop(now) {
   requestAnimationFrame(loop);
   if (document.hidden) return;
-  const idleFor = F.playing ? 0 : now - pausedSince, minGap = F.playing ? 0 : idleFor > 300000 ? 2000 : 66;      // paused: 15 fps; after 5 min: a still picture
+  const idleFor = F.playing ? 0 : now - pausedSince, minGap = F.playing ? (budget >= 2 ? 33 : 0) : idleFor > 300000 ? 2000 : 66;   // paused: 15 fps; after 5 min: a still picture
   if (now - lastDraw < minGap - 1) return;
+  // GPU budget: if frames keep taking over 20 ms while playing, use coarser pixels first, then cap at 30 fps
+  if (F.playing && budget < 2 && lastDraw) { budAcc += Math.min(100, now - lastDraw); if (++budN >= 120) { if (budAcc / budN > 20) { budget++; if (budget === 1) resize(); } budAcc = budN = 0; } }
   const dt = Math.min(100, now - last); last = now; lastDraw = now;
   if (Q.has("demo") || !window.TH_FED) demoFeed(now);
   if (F.playing) pausedSince = now;
@@ -452,7 +454,7 @@ function loadCover(url) { const im = new Image(); im.onload = () => upload(3, T.
 window.TH = {
   feed(p) { window.TH_FED = 1; const { spec, lights, pal, theme, ...rest } = p; if (theme && STYLE[theme] && theme !== curStyle && !F.lockLook) setStyle(theme, true); Object.assign(F, rest); if (spec) F.spec.set(spec); if (lights) { F.lights = lights; buildShore(lights); } if (pal) setPalette(pal);
     if (p.title !== undefined) { document.getElementById("tt").textContent = p.title; document.getElementById("ta").textContent = p.artist || ""; } },
-  state: () => ({ W, H, SC, frame, style: curStyle, K: { ...K } }),
+  state: () => ({ W, H, SC, budget, frame, style: curStyle, K: { ...K } }),
   setStyle: (id) => setStyle(id, true),
 };
 let hideT; addEventListener("mousemove", () => { document.body.classList.add("awake"); document.body.classList.remove("nocursor"); clearTimeout(hideT);

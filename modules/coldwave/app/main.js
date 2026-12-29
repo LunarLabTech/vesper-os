@@ -362,13 +362,21 @@ function tideOpen(mode) {
   if (tide) { tide.show(); tide.focus(); return; }
   const full = mode !== "window";
   if (!win) return;
-  tide = new BrowserWindow({ fullscreen: full, width: 1280, height: 720, frame: !full, minWidth: 480, minHeight: 270, backgroundColor: "#000000", show: false, title: "Tidehouse", autoHideMenuBar: true,
+  // remember the monitor (and, in window mode, the size and place) Tidehouse was on last time
+  const TIDE_FILE = path.join(app.getPath("userData"), "tidehouse.json"), { screen } = require("electron");
+  let at = {}; try { at = JSON.parse(fs.readFileSync(TIDE_FILE, "utf8")); } catch {}
+  const disp = screen.getAllDisplays().find(d => d.id === at.display) || null;
+  const inside = b => disp && b && b.x >= disp.bounds.x && b.y >= disp.bounds.y && b.x + b.width <= disp.bounds.x + disp.bounds.width && b.y + b.height <= disp.bounds.y + disp.bounds.height;
+  const place = !full && inside(at.win) ? at.win : disp ? { x: disp.bounds.x + Math.max(0, (disp.bounds.width - 1280) >> 1), y: disp.bounds.y + Math.max(0, (disp.bounds.height - 720) >> 1), width: 1280, height: 720 } : { width: 1280, height: 720 };
+  tide = new BrowserWindow({ fullscreen: full, ...place, frame: !full, minWidth: 480, minHeight: 270, backgroundColor: "#000000", show: false, title: "Tidehouse", autoHideMenuBar: true,
     icon: path.join(ROOT, "icon", "icon-256.png"), webPreferences: { preload: path.join(ROOT, "preload.js"), contextIsolation: true, nodeIntegration: false } });
   tide.loadURL(new URL("/tidehouse.html", win.webContents.getURL()).href);
   tide.once("ready-to-show", () => { if (tide) { tide.show(); toMain("v-cmd", "tide-open"); writeState(); } });
   tide.webContents.once("did-finish-load", () => setTimeout(() => tide && tide.webContents.executeJavaScript(`(() => { const g = document.createElement("canvas").getContext("webgl2"); if (!g) return "no webgl2"; const e = g.getExtension("WEBGL_debug_renderer_info"); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "webgl2"; })()`)
     .then(r => fs.appendFileSync(path.join(ROOT, "crash.log"), `${new Date().toISOString()} tidehouse renderer: ${r}\n`)).catch(() => {}), 1500));
   tide.webContents.on("render-process-gone", () => { if (tide) tide.close(); });
+  const keep = () => { try { const b = tide.getBounds(), d = screen.getDisplayMatching(b); const o = { ...at, display: d.id }; if (!tide.isFullScreen()) o.win = b; fs.writeFileSync(TIDE_FILE, JSON.stringify(o)); } catch {} };
+  tide.on("close", keep);
   tide.on("closed", () => { tide = null; toMain("v-cmd", "tide-closed"); writeState(); });
 }
 ipcMain.on("th-open", (e, m) => tideOpen(m));
