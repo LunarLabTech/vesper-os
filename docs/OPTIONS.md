@@ -246,10 +246,10 @@
 
 - **What it does:** A music player that lives on the rail: a cassette at the bottom shows what plays (click = deck, middle click = play/pause, scroll = next/previous, right click = menu). The deck has animated stages (pixel, 3D, ink) that follow your theme, a Visuals panel, a Cover Studio that takes the thumbnail out of YouTube MP4s or lets you design one, an Unfinished list for songs you want to trim, and Tidehouse: a full-screen night harbour that plays along with the music, made for a second monitor. It comes with 13 free classical recordings (public domain / CC0, listed in CREDITS.md) so you can see it working; add your own music by dropping files onto the deck.
 - **What it changes:** Installs into ~/.local/share/vesper/coldwave (the app, Electron 45 and the demo songs), a 'coldwave' command in ~/.local/bin, a menu entry, a user service that keeps it running in the background, and the shortcuts Super+Shift+M (deck) and Super+Shift+O (Tidehouse). Songs you add (and their covers, videos and Coldwave's lists) are kept in your Music folder under Music/Coldwave; Coldwave's settings are in ~/.config/Coldwave.
-- **What it needs:** About 330 MB of disk and an internet connection during install (Electron from GitHub, songs from Wikimedia Commons; every download is checksum-checked). Needs the shell extension for the cassette.
+- **What it needs:** About 330 MB of disk and an internet connection during install (Electron from GitHub, songs from Wikimedia Commons; every download is checksum-checked). The cassette lives on the side rail, so the rail is turned on too.
 - **How heavy:** Light while hidden (about 30 MB RAM for the player). Tidehouse uses the GPU while it is on screen, runs at 15 frames per second when paused and stops completely when hidden.
 - **How to undo:** Removes the app, Electron, the demo songs, the service, the menu entry and both shortcuts. Music/Coldwave (the songs you added) and ~/.config/Coldwave (settings, playlists) are kept, so a reinstall finds everything again; delete them yourself if you want them gone.
-- **Also turns on:** `shell.extension`
+- **Also turns on:** `shell.side-rail`
 
 
 ## Study system

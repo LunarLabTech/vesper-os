@@ -21,8 +21,10 @@ const LAUNCHER = GLib.build_filenamev([GLib.get_user_data_dir(), 'vesper', 'cold
 const W = 74, H = 128, SL = 14, COVER = 54, BARS = 9;
 // the deck only: Tidehouse (the full-screen scene) is a Coldwave window too, but it must stay where it is
 const isCold = w => { try { return !!w && /coldwave/i.test(w.get_wm_class() || '') && w.get_window_type() === 0 && !/tidehouse/i.test(w.get_title() || ''); } catch (e) { return false; } };
-const tcss = (k, a = 1) => { const [r, g, b] = c255(k, 'rail'); return `rgba(${r},${g},${b},${a})`; };
-const tset = (cr, k, a) => { const [r, g, b] = c255(k, 'rail'); cr.setSourceRGBA(r / 255, g / 255, b / 255, a); };
+// a colour the theme doesn't define falls back to the accent, so the cassette never fails on an unusual theme
+const col = k => c255(k, 'rail') || c255('acc', 'rail') || [169, 155, 255];
+const tcss = (k, a = 1) => { const [r, g, b] = col(k); return `rgba(${r},${g},${b},${a})`; };
+const tset = (cr, k, a) => { const [r, g, b] = col(k); cr.setSourceRGBA(r / 255, g / 255, b / 255, a); };
 
 export class ColdwaveRail {
     constructor() {

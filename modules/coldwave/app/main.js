@@ -62,6 +62,9 @@ app.on("before-quit", () => { quitting = true; });
 
 /* Laptops with flaky hybrid GPUs: set COLDWAVE_NOGPU=1 to run without hardware acceleration. */
 if (process.env.COLDWAVE_NOGPU) app.disableHardwareAcceleration();
+// no usable graphics chip (virtual machines, some old laptops): let WebGL fall back to the software renderer, so Tidehouse
+// still draws (slowly; its GPU budget then uses bigger pixels and 30 fps) instead of staying black
+app.commandLine.appendSwitch("enable-unsafe-swiftshader");
 
 /* ---------------- MIME types ---------------- */
 const MIME = {

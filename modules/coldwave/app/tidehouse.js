@@ -8,6 +8,14 @@
 const Q = new URLSearchParams(location.search);
 const cv = document.getElementById("c");
 const gl = cv.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: Q.has("shot"), powerPreference: "low-power" });
+if (!gl) {                                                            // no WebGL 2 at all: say so instead of a black screen
+  document.body.insertAdjacentHTML("beforeend", `<div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfcbd9;font:16px/1.6 system-ui,sans-serif;text-align:center;padding:40px">
+    <div style="font-size:22px;letter-spacing:4px;margin-bottom:14px">TIDEHOUSE</div>
+    <div>This computer can't draw Tidehouse: it needs 3D graphics (WebGL 2), and none is available here.</div>
+    <div style="opacity:.7;margin-top:6px">Common in virtual machines. Updating the graphics driver usually helps. Press Esc to close.</div></div>`);
+  addEventListener("keydown", e => { if (e.key === "Escape" && window.cw && window.cw.th) window.cw.th.close(); });
+  throw new Error("Tidehouse: no WebGL 2");
+}
 let W = 960, H = 540, SC = 2, budget = +(new URLSearchParams(location.search).get("budget") || 0), budAcc = 0, budN = 0;
 
 /* ---------------- state fed by the deck ---------------- */

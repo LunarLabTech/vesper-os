@@ -1,7 +1,7 @@
 // Current Vesper theme colours for things drawn in code (rail, menu emblem ring).
 // Read from ~/.config/vesper/theme.json (written by vesper-theme); re-read at most once a second.
 import GLib from 'gi://GLib';
-const FALLBACK = {acc: [169, 155, 255], strong: [124, 92, 255], acchi: [201, 190, 255], muted: [138, 134, 152], text: [200, 197, 211], hi: [239, 237, 245]};
+const FALLBACK = {acc: [169, 155, 255], strong: [124, 92, 255], acchi: [201, 190, 255], muted: [138, 134, 152], text: [200, 197, 211], hi: [239, 237, 245], base: [22, 20, 29], void: [13, 12, 18], warn: [255, 196, 107]};
 let cache = FALLBACK, parts = {}, at = 0;
 // part: 'rail', 'menu'... (the colour mixer can give a part its own palette); falls back to the main one
 export function TCreset() { at = 0; }
