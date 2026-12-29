@@ -1,0 +1,3 @@
+#!/bin/sh
+# vesper-manual: open the illustrated Vesper manual in your web browser
+exec xdg-open "${XDG_DATA_HOME:-$HOME/.local/share}/vesper/manual/index.html"

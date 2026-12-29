@@ -1,4 +1,8 @@
 #!/bin/bash
 # Coldwave, the Vesper music deck. Runs through XWayland: Electron 45 can hang before "ready" on GNOME Wayland.
+# Your songs, covers and lists live in the library folder (default: Music/Coldwave), never in the app folder,
+# so reinstalling or removing Coldwave keeps them.
+if [ -z "$COLDWAVE_LIBRARY" ]; then M=$(xdg-user-dir MUSIC 2>/dev/null); [ -n "$M" ] && [ "$M" != "$HOME" ] || M="$HOME/Music"; export COLDWAVE_LIBRARY="$M/Coldwave"; fi
+mkdir -p "$COLDWAVE_LIBRARY"
 cd "$(dirname "$(readlink -f "$0")")/app"
 exec ../electron/electron --ozone-platform=x11 --class=coldwave . "$@"

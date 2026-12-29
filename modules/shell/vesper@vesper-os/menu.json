@@ -126,6 +126,25 @@
    "title": "Media",
    "items": [
     {
+     "label": "Coldwave",
+     "type": "app",
+     "id": "coldwave.desktop",
+     "icon": "multimedia-player",
+     "desc": "The music deck (also: click the cassette on the rail, or Super+Shift+M).",
+     "needs": "apps.coldwave"
+    },
+    {
+     "label": "Tidehouse",
+     "type": "cmd",
+     "cmd": [
+      "~/.local/bin/coldwave",
+      "--cmd=tidehouse"
+     ],
+     "icon": "weather-clear-night",
+     "desc": "The night-harbour scene that plays along with your music (Super+Shift+O). Made for a second monitor.",
+     "needs": "apps.coldwave"
+    },
+    {
      "label": "Music",
      "type": "folder",
      "path": "~/Music",
@@ -216,6 +235,15 @@
    "id": "system",
    "title": "System",
    "items": [
+    {
+     "label": "Vesper manual",
+     "type": "cmd",
+     "cmd": [
+      "~/.local/bin/vesper-manual"
+     ],
+     "icon": "help-browser",
+     "desc": "The illustrated guide to everything on this desktop, with pictures."
+    },
     {
      "label": "Unit status",
      "type": "unit",

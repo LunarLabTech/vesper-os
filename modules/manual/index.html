@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper manual</title>
+<style>
+  :root { --bg: #0d0b14; --panel: #15121f; --line: #2c2640; --text: #d8d4e4; --muted: #9a94ad; --acc: #a99bff; --acc2: #7c5cff; --warn: #ffc46b; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 70% -10%, #241c3d 0%, var(--bg) 60%) fixed; color: var(--text);
+         font: 16px/1.6 "Noto Sans", "Inter", system-ui, sans-serif; }
+  nav { position: fixed; top: 0; left: 0; bottom: 0; width: 270px; overflow-y: auto; padding: 28px 18px 40px; border-right: 1px solid var(--line); background: rgba(13, 11, 20, .85); }
+  nav .brand { font: 600 13px/1 "Rajdhani", "Share Tech Mono", monospace; letter-spacing: 4px; color: var(--acc); margin-bottom: 22px; }
+  nav a { display: block; color: var(--muted); text-decoration: none; padding: 4px 8px; border-left: 2px solid transparent; font-size: 14px; }
+  nav a:hover { color: var(--text); border-left-color: var(--acc); }
+  nav .grp { margin: 18px 0 6px 8px; font: 600 11px/1 "Rajdhani", monospace; letter-spacing: 3px; color: #6d6683; text-transform: uppercase; }
+  main { margin-left: 270px; max-width: 1060px; padding: 40px 56px 120px; }
+  h1 { font: 600 44px/1.1 "Rajdhani", "Noto Sans", sans-serif; letter-spacing: 2px; margin: 0 0 8px; }
+  h1 small { display: block; font-size: 14px; letter-spacing: 5px; color: var(--acc); margin-bottom: 10px; }
+  h2 { font: 600 28px/1.2 "Rajdhani", "Noto Sans", sans-serif; letter-spacing: 1.5px; margin: 70px 0 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  h2 .n { color: var(--acc); font-family: "Share Tech Mono", monospace; font-size: 16px; margin-right: 10px; }
+  h3 { font: 600 19px/1.3 "Rajdhani", "Noto Sans", sans-serif; letter-spacing: 1px; margin: 34px 0 6px; color: #efeaff; }
+  p, li { color: var(--text); } a { color: var(--acc); }
+  .lead { font-size: 18px; color: #c9c3da; max-width: 760px; }
+  kbd { font: 13px "Share Tech Mono", monospace; background: #221d33; border: 1px solid #3a3352; border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; color: #eee; white-space: nowrap; }
+  code { font: 14px "Share Tech Mono", monospace; background: #1c1829; padding: 1px 5px; border-radius: 3px; color: #e2dcff; }
+  pre { background: #110e1a; border: 1px solid var(--line); padding: 12px 16px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  figure { margin: 18px 0 26px; }
+  figure img { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, .45); }
+  figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; align-items: start; }
+  .row figure { margin: 8px 0; }
+  .side { display: grid; grid-template-columns: minmax(160px, 300px) 1fr; gap: 28px; align-items: start; }
+  .box { border: 1px solid var(--line); border-left: 3px solid var(--acc); background: rgba(169, 155, 255, .06); padding: 14px 18px; border-radius: 4px; margin: 18px 0; }
+  .box.warn { border-left-color: var(--warn); background: rgba(255, 196, 107, .06); }
+  .box b:first-child { color: #fff; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--acc); font: 600 13px "Rajdhani", monospace; letter-spacing: 2px; text-transform: uppercase; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 40px; margin: 10px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border: 1px solid var(--acc); color: var(--acc);
+                      border-radius: 50%; text-align: center; font: 13px/25px "Share Tech Mono", monospace; }
+  .opt { display: inline-block; font: 11px/1 "Rajdhani", monospace; letter-spacing: 2px; color: var(--warn); border: 1px solid rgba(255, 196, 107, .5); padding: 3px 6px; border-radius: 3px; vertical-align: middle; margin-left: 8px; }
+  @media (max-width: 900px) { nav { display: none; } main { margin-left: 0; padding: 24px; } .side { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">✦ VESPER // MANUAL</div>
+  <a href="#where">Where this manual lives</a>
+  <div class="grp">The desktop</div>
+  <a href="#first">1 · Your first minutes</a>
+  <a href="#rail">2 · The side rail</a>
+  <a href="#home">3 · The Home menu</a>
+  <a href="#themes">4 · Themes</a>
+  <a href="#games">5 · Games</a>
+  <a href="#orrery">6 · Orrery &amp; study</a>
+  <a href="#system">7 · Sound, status, jobs</a>
+  <div class="grp">Coldwave (optional)</div>
+  <a href="#cw">8 · What Coldwave is</a>
+  <a href="#cw-cassette">9 · The cassette</a>
+  <a href="#cw-deck">10 · The deck</a>
+  <a href="#cw-add">11 · Adding your music</a>
+  <a href="#cw-covers">12 · Covers &amp; YouTube videos</a>
+  <a href="#cw-unf">13 · Unfinished songs</a>
+  <a href="#cw-lists">14 · Playlists, queue, check</a>
+  <a href="#cw-stages">15 · The stages</a>
+  <a href="#cw-visuals">16 · Visuals panel</a>
+  <a href="#cw-tide">17 · Tidehouse</a>
+  <a href="#cw-keys">18 · Coldwave keys</a>
+  <div class="grp">Reference</div>
+  <a href="#keys">19 · All shortcuts</a>
+  <a href="#files">20 · Where everything is</a>
+  <a href="#remove">21 · Change or remove Vesper</a>
+  <a href="#help">22 · When something is wrong</a>
+</nav>
+<main>
+<h1><small>VESPER-OS</small>The Vesper manual</h1>
+<p class="lead">Vesper turns Ubuntu's GNOME desktop into a calm, game-console style desktop. Nothing here works quite like Windows, macOS or plain Ubuntu,
+so this manual shows every part with pictures: what you see, what to click, and where things are kept.</p>
+
+<div class="box" id="where"><b>Where this manual lives.</b> After installing, it is the file
+<code>~/.local/share/vesper/manual/index.html</code> (<code>~</code> is your home folder). Open it any time:
+<ul>
+  <li>Home menu (<kbd>Super</kbd>+<kbd>G</kbd>) → <b>System</b> → <b>Vesper manual</b>, or</li>
+  <li>type <code>vesper-manual</code> in a terminal, or</li>
+  <li>read it online in the repository folder <code>modules/manual/</code>.</li>
+</ul>
+Parts marked <span class="opt">OPTIONAL</span> are only there if you ticked them in the installer. <kbd>Super</kbd> is the Windows key.</div>
+
+<!-- ============================== DESKTOP ============================== -->
+<h2 id="first"><span class="n">01</span>Your first minutes</h2>
+<figure><img src="img/desktop-full.jpg" alt="The Vesper desktop"><figcaption>The Vesper desktop: the side rail on the left, the clock and a small system panel on the wallpaper, the animated wallpaper behind everything.</figcaption></figure>
+<ol class="steps">
+  <li><b>Log out and back in once</b> after installing. GNOME loads the new desktop only at login.</li>
+  <li>Press <kbd>Super</kbd>+<kbd>G</kbd>. The full-screen <a href="#home">Home menu</a> opens. Every app and setting Vesper adds is in there.</li>
+  <li>Pick a theme: Home menu → <b>Themes</b>. The whole desktop recolours in place, without logging out.</li>
+  <li>Your normal apps still work as usual. Open them from the rail, the app grid (the dotted square on the rail), or the Home menu.</li>
+</ol>
+
+<h2 id="rail"><span class="n">02</span>The side rail</h2>
+<div class="side">
+  <figure><img src="img/rail.jpg" alt="The side rail"><figcaption>The rail with the Coldwave cassette at the bottom (only if Coldwave is installed).</figcaption></figure>
+  <div>
+    <p>The rail replaces the Ubuntu dock and the top bar. From the top down:</p>
+    <table>
+      <tr><th>Part</th><th>What it does</th></tr>
+      <tr><td>Clock</td><td>Time and date. The top bar is folded into the rail, so this is your clock.</td></tr>
+      <tr><td>Status icons</td><td>Network, sound, battery or power, and the tray. Click one for its usual GNOME menu (Wi-Fi, volume, power off…).</td></tr>
+      <tr><td>App blades</td><td>Your favourite apps and the ones that are running. Click to open or switch to one. Hover to see its name.</td></tr>
+      <tr><td>Dotted square</td><td>The app grid: every installed app.</td></tr>
+      <tr><td>✦ tip</td><td>Opens the Home menu, the same as <kbd>Super</kbd>+<kbd>G</kbd>.</td></tr>
+      <tr><td>Cassette <span class="opt">OPTIONAL</span></td><td>Coldwave, the music player. See <a href="#cw-cassette">chapter 9</a>.</td></tr>
+    </table>
+    <p>Right-click a blade for <b>Pin to rail</b> (keep it there) or <b>Unpin from rail</b>, <b>New window</b> and <b>Quit</b>.</p>
+  </div>
+</div>
+
+<h2 id="home"><span class="n">03</span>The Home menu</h2>
+<figure><img src="img/home.jpg" alt="The Home menu"><figcaption>The Home menu (<kbd>Super</kbd>+<kbd>G</kbd>). Tabs along the top, items on the left, details and the USE button on the right.</figcaption></figure>
+<table>
+  <tr><th>To…</th><th>Keyboard</th><th>Gamepad</th><th>Mouse</th></tr>
+  <tr><td>Change tab</td><td><kbd>Q</kbd> / <kbd>E</kbd></td><td>shoulder buttons</td><td>click a tab</td></tr>
+  <tr><td>Move through items</td><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>d-pad / stick</td><td>hover</td></tr>
+  <tr><td>Use the item</td><td><kbd>Enter</kbd></td><td><kbd>A</kbd></td><td>click USE</td></tr>
+  <tr><td>Go back / close</td><td><kbd>Esc</kbd></td><td><kbd>B</kbd></td><td>click outside</td></tr>
+</table>
+<p>The tabs: <b>Games</b> (Game Mode, game library, Steam), <b>Learn</b> (learning galaxy, study notebook), <b>Projects</b> (Orrery, your projects folder),
+<b>AI Studio</b> (local AI apps, if installed), <b>Media</b> (Music, Pictures, Videos, and Coldwave if installed), <b>Themes</b> and <b>System</b>
+(unit status, lock, log out, pause jobs, files, terminal, sound effects, settings, this manual). Tabs and items whose part you did not install are hidden.</p>
+<div class="box"><b>Change the menu.</b> It is the plain file <code>~/.config/vesper/menu.json</code>.
+Add, remove or reorder items there. The menu reads it again every time it opens.</div>
+
+<h2 id="themes"><span class="n">04</span>Themes</h2>
+<div class="row">
+  <figure><img src="img/desktop-full.jpg" alt=""><figcaption>Vesper (violet HUD)</figcaption></figure>
+  <figure><img src="img/desktop-light.jpg" alt=""><figcaption>A lighter set-up</figcaption></figure>
+  <figure><img src="img/desktop-minimal.jpg" alt=""><figcaption>The minimal preset</figcaption></figure>
+</div>
+<p>Five themes recolour the shell, apps, terminal, wallpaper and window effects together: <b>Vesper</b> (dark glass, violet light),
+<b>Ivory Edge</b> (ivory and gold), <b>Lunar Lab</b> (white and teal sci-fi), <b>Neon Grid</b> (yellow and cyan on black) and <b>Deep Space</b> (navy and amber bridge).</p>
+<ul>
+  <li><b>Easiest:</b> Home menu → <b>Themes</b> → pick one → <kbd>Enter</kbd>.</li>
+  <li><b>Theme Studio</b> (in the app grid) mixes them part by part: the rail, menus, wallpaper, app windows, terminal and window effects can each follow a different theme, or your own colours. <code>vesper-theme --reset</code> clears the mix.</li>
+  <li><b>Terminal:</b> <code>vesper-theme --list</code>, then for example <code>vesper-theme neon</code>.</li>
+</ul>
+<p>Coldwave and its Tidehouse scene follow the theme automatically (you can change that inside Coldwave, see <a href="#cw-visuals">chapter 16</a>).</p>
+
+<h2 id="games"><span class="n">05</span>Games <span class="opt">OPTIONAL</span></h2>
+<p><b>Game library</b> (app grid, or Home → Games) shows your Steam games with artwork, achievements and rarity. It fills in by itself over the first few minutes.</p>
+<table>
+  <tr><th>Key</th><th>In the game library</th></tr>
+  <tr><td><kbd>Q</kbd> / <kbd>E</kbd></td><td>change genre</td></tr>
+  <tr><td><kbd>Z</kbd> / <kbd>X</kbd></td><td>step through EVERYTHING, INSTALLED, NOT INSTALLED, SOLO and more</td></tr>
+  <tr><td>type</td><td>search</td></tr>
+  <tr><td><kbd>Enter</kbd></td><td>play, or install a game that is not installed</td></tr>
+</table>
+<p><b>Game Mode</b> (<kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) pauses background jobs and the live wallpaper and opens the library full-screen. Press it again to come back.</p>
+
+<h2 id="orrery"><span class="n">06</span>Orrery &amp; study <span class="opt">OPTIONAL</span></h2>
+<p><b>Orrery</b> shows folders as a galaxy. The folders you list are star systems, their sub-folders planets, then moons, then surface features. Click to fly in.</p>
+<table>
+  <tr><th>Do</th><th>How</th></tr>
+  <tr><td>Dive into something</td><td>click it, or scroll up over it</td></tr>
+  <tr><td>Go back out</td><td><kbd>Esc</kbd>, right-click, or scroll down</td></tr>
+  <tr><td>Next / previous at the same level</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
+  <tr><td>Make a folder</td><td>+ NEW (it makes one of the next kind)</td></tr>
+  <tr><td>Full screen</td><td><kbd>F11</kbd></td></tr>
+</table>
+<p>Which folders it shows is set in <code>~/.config/vesper/orrery.json</code>. The <b>study system</b> adds a plain-text notebook in <code>~/Studio</code>,
+a "learning galaxy" with progress rings, and ready-made tutor prompts you can paste into any AI chat app.</p>
+
+<h2 id="system"><span class="n">07</span>Sound, status and background jobs</h2>
+<ul>
+  <li><b>Sound effects:</b> Home → System → Sound effects switches every Vesper sound on or off. In a terminal: <code>vesper-sound off</code> / <code>on</code>.</li>
+  <li><b>Unit status:</b> Home → System → Unit status shows CPU, memory, temperature, disk and network.</li>
+  <li><b>Pause all jobs / Resume jobs:</b> run the commands listed in <code>~/.config/vesper/shell.json</code>. Use them to stop your own background work before gaming.</li>
+</ul>
+
+<!-- ============================== COLDWAVE ============================== -->
+<h2 id="cw"><span class="n">08</span>Coldwave, the music deck <span class="opt">OPTIONAL</span></h2>
+<figure><img src="img/cw-deck.jpg" alt="The Coldwave deck"><figcaption>The deck: the stage and player on the left, the song list on the right, sections along the top.</figcaption></figure>
+<p class="lead">Coldwave is a music player built into the desktop. A small <b>cassette</b> on the rail shows what is playing.
+Click it and the <b>deck</b> slides out. The deck has animated <b>stages</b> that dance to the music, a <b>Cover Studio</b> for album art,
+and <b>Tidehouse</b>, a full-screen night harbour made for a second monitor.</p>
+<div class="box"><b>Is it installed?</b> Coldwave is off by default. Tick <b>Coldwave</b> under "Apps" in <code>./install.sh</code>
+(or run <code>./install.sh --only apps.coldwave --yes</code>). It comes with <b>13 free classical recordings</b> (public domain or CC0,
+listed in <code>~/.local/share/vesper/coldwave/app/CREDITS.md</code>) so you can see everything working before you add your own music.
+It never comes with anyone else's music.</div>
+
+<h2 id="cw-cassette"><span class="n">09</span>The cassette</h2>
+<div class="side">
+  <figure><img src="img/cassette-menu.jpg" alt="The cassette and its menu"><figcaption>The cassette (bottom left) and its right-click menu. The small "2" is the number of unfinished songs. The thin line under the bars shows that Tidehouse is open.</figcaption></figure>
+  <div>
+    <table>
+      <tr><th>Do</th><th>What happens</th></tr>
+      <tr><td>Click</td><td>the deck slides out; click again to hide it</td></tr>
+      <tr><td>Middle click</td><td>play / pause</td></tr>
+      <tr><td>Scroll</td><td>next / previous song</td></tr>
+      <tr><td>Right-click</td><td>menu: pause, next, previous, Unfinished songs, open the deck, open or close Tidehouse, quit</td></tr>
+      <tr><td>Hover</td><td>shows the song and artist</td></tr>
+    </table>
+    <p>The cover is the song that is playing, and the bars move while it plays. The word under them says PLAYING, PAUSED or OFF.
+    OFF means Coldwave is not running: click the cassette to start it. Normally it starts by itself at login and waits in the background.</p>
+  </div>
+</div>
+
+<h2 id="cw-deck"><span class="n">10</span>The deck</h2>
+<p>The deck opens next to the rail (<kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>, or click the cassette). <kbd>Esc</kbd> hides it again; the music keeps playing.</p>
+<table>
+  <tr><th>Part</th><th>What it is</th></tr>
+  <tr><td>Top: 01 Library … 05 Check</td><td>the sections (chapters <a href="#cw-unf">13</a> and <a href="#cw-lists">14</a>)</td></tr>
+  <tr><td>+ SONGS</td><td>add music files or videos from a file picker</td></tr>
+  <tr><td>SETTINGS</td><td>player settings</td></tr>
+  <tr><td>TIDEHOUSE</td><td>opens or closes the Tidehouse scene</td></tr>
+  <tr><td>Stage (top left)</td><td>the animated picture around the cover; PIXEL / 3D / INK / ✦ VISUALS under it</td></tr>
+  <tr><td>Player</td><td>progress, shuffle, previous, play, next, repeat, volume</td></tr>
+  <tr><td>MARK PROBLEM</td><td>tell Coldwave something is wrong with the playing song (it goes to Unfinished)</td></tr>
+  <tr><td>♥ / + PLAYLIST</td><td>favourite it / put it in a playlist</td></tr>
+  <tr><td>BANNER</td><td>show or hide the song's moving banner video, if it has one</td></tr>
+  <tr><td>Up next</td><td>the next songs that will play</td></tr>
+</table>
+<figure><img src="img/cw-menu.jpg" alt="The song menu"><figcaption>Right-click any song for its menu: play, play next, add to queue or playlist, favourite, mark what is wrong, Cover studio, rename, delete.</figcaption></figure>
+
+<h2 id="cw-add"><span class="n">11</span>Adding your music</h2>
+<ol class="steps">
+  <li>Open the deck.</li>
+  <li><b>Drag music files or videos onto it</b> from the Files app, or click <b>+ SONGS</b> and pick them.
+      Coldwave takes mp3, m4a, aac, flac, ogg, opus and wav, and videos as mp4, webm or mov.</li>
+  <li>Coldwave copies each file into your library and reads the title and artist from the file name ("Artist - Title" works best).</li>
+</ol>
+<figure><img src="img/cw-add.jpg" alt="A video added to the library"><figcaption>A YouTube-style video file, <code>Erik Satie - Gymnopedie No. 1 (Official Video) [a1B2c3D4e5F].mp4</code>, after dropping it on the deck. It became "Gymnopedie No. 1" by "Erik Satie", with a cover taken from the video.</figcaption></figure>
+<div class="box"><b>Where your songs go.</b> Into <code>Music/Coldwave</code> in your home folder: <code>music/</code> for the songs, <code>covers/</code> for covers,
+<code>canvas/</code> for banner videos, plus a backup of your marks and favourites (<code>coldwave-data.json</code>). Reinstalling or removing Coldwave never deletes this folder. Your original files stay where they were too.</div>
+
+<h2 id="cw-covers"><span class="n">12</span>Covers and YouTube videos: the Cover Studio</h2>
+<p>Many people save songs from YouTube as <b>MP4 videos</b>. When you add one, Coldwave cleans up the name: it drops the
+<code>[video id]</code> and words like "(Official Video)", and splits "Artist - Title". For the cover it uses the thumbnail stored
+inside the file. If there is none, it picks the sharpest, most colourful frame of the video. To choose a different cover, open the <b>Cover Studio</b>:
+right-click the song → <b>🖼 Cover studio…</b></p>
+<div class="row">
+  <figure><img src="img/cw-studio-vid.jpg" alt="Cover Studio, from the video"><figcaption><b>From the video:</b> eight suggested frames, sharpest first. Click one, or drag the slider to any moment.</figcaption></figure>
+  <figure><img src="img/cw-studio-des.jpg" alt="Cover Studio, design"><figcaption><b>Design:</b> make a cover with the title and artist in three layouts (Vesper HUD, Big type, Poster) in your theme's colours.</figcaption></figure>
+</div>
+<table>
+  <tr><th>Tab</th><th>Use it when</th></tr>
+  <tr><td>Built-in</td><td>the file already has a thumbnail (most YouTube downloads do)</td></tr>
+  <tr><td>From the video</td><td>you want a frame of the video itself</td></tr>
+  <tr><td>Picture</td><td>you have an image file (or drag an image onto the song in the list)</td></tr>
+  <tr><td>Design</td><td>there is no good picture: make one with text</td></tr>
+</table>
+<p>The preview on the right shows the result. Click <b>Use this cover</b>.</p>
+
+<h2 id="cw-unf"><span class="n">13</span>Unfinished songs</h2>
+<figure><img src="img/cw-unf.jpg" alt="The Unfinished list"><figcaption>Two songs marked "name wrong". Each row has quick MARK buttons; the chips at the top filter by problem.</figcaption></figure>
+<p>A big library always has a few songs that need work: a wrong title, a missing cover, a duplicate, a bad version. Coldwave keeps them in <b>02 Unfinished</b>
+(the badge shows how many) so you can fix them when you have time.</p>
+<ul>
+  <li><b>Mark a song:</b> MARK PROBLEM in the player, or right-click a song → <i>Something wrong?</i> → song, version, cover, banner, name, artist, duplicate, not sure.</li>
+  <li><b>Clear it:</b> right-click → <i>It's all right</i>, or fix the problem (a song with a new cover leaves the list).</li>
+  <li><b>+ MAYBE WRONG</b> also shows songs Coldwave's automatic check finds suspicious.</li>
+  <li><b>REVIEW ONE BY ONE</b> plays each unfinished song and lets you decide with one key.</li>
+  <li><b>SAVE FIX LIST</b> writes everything to a text file (<code>Music/Coldwave/fix-list.txt</code>) to work through elsewhere.</li>
+</ul>
+<p>In the Tidehouse scene, every song is a light on the shore. Unfinished songs flicker; finished ones burn steady.</p>
+
+<h2 id="cw-lists"><span class="n">14</span>Playlists, queue and check</h2>
+<table>
+  <tr><th>Section</th><th>What it does</th></tr>
+  <tr><td>01 Library</td><td>all songs. <kbd>Ctrl</kbd>+<kbd>F</kbd> searches; FAVOURITES shows your ♥ songs; ADDED shows what you added</td></tr>
+  <tr><td>03 Playlists</td><td>your playlists. Make one with + PLAYLIST in the player or from a song's menu</td></tr>
+  <tr><td>04 Queue</td><td>what plays next, in order (<kbd>Q</kbd> opens it)</td></tr>
+  <tr><td>05 Check</td><td>finds suspicious songs (odd names, wrong length, missing cover) and walks you through them. <b>Check online</b> compares songs with the official release; it sends the song names (nothing else) to Deezer and Apple Music, and only when you click it</td></tr>
+</table>
+
+<h2 id="cw-stages"><span class="n">15</span>The stages</h2>
+<p>The square around the cover is a little animated world that moves with the music. Pick one with the buttons under it, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>.
+All three take their colours from your theme and the cover.</p>
+<div class="row">
+  <figure><img src="img/cw-stage-pixel.jpg" alt="Pixel stage"><figcaption><b>PIXEL</b>: an 8-bit city. Lit windows follow the real clock (busy in the evening, few at night), people walk past them, and the rooftops change with your theme. A little robot hops to the beat, jumps when a new song starts, sits on the cover's frame when you pause, and falls asleep after two minutes.</figcaption></figure>
+  <figure><img src="img/cw-st3d.jpg" alt="3D stage"><figcaption><b>3D</b>: a ring of pillars that rise with the music. On each new song they drop like the pins of a lock and turn one notch. When paused, a single spark walks along their tops. Their tops take your theme's shape.</figcaption></figure>
+  <figure><img src="img/cw-stink.jpg" alt="Ink stage"><figcaption><b>INK</b>: a brush painting. Every song paints its own mountains; the circle is drawn as the song plays and closes on the last note. A heron stands in the mist and flies off at the loudest moment.</figcaption></figure>
+</div>
+
+<h2 id="cw-visuals"><span class="n">16</span>The Visuals panel</h2>
+<div class="side">
+  <figure><img src="img/cw-visuals.jpg" alt="Visuals panel"><figcaption>✦ VISUALS, under the stage.</figcaption></figure>
+  <div>
+    <p>Change how the stages and Tidehouse look <b>without changing your desktop theme</b>. Everything is saved at once.</p>
+    <table>
+      <tr><th>Setting</th><th>What it does</th></tr>
+      <tr><td>Follow system theme</td><td>on: Coldwave uses the desktop theme. Off: pick a <b>Look</b> of its own</td></tr>
+      <tr><td>Look</td><td>Vesper, Ivory Edge, Lunar Lab, Neon Grid or Deep Space, just for Coldwave</td></tr>
+      <tr><td>Accent</td><td>your own highlight colour (FROM THE THEME goes back)</td></tr>
+      <tr><td>Colour mix</td><td>how much the cover's colours tint the stage</td></tr>
+      <tr><td>Reaction to the music</td><td>calm … strong</td></tr>
+      <tr><td>Life</td><td>quiet / normal / lively: how busy the little worlds are</td></tr>
+      <tr><td>Time of day</td><td>lit windows by the real clock, always night, or following the song</td></tr>
+      <tr><td>Cover presence</td><td>how big the cover is inside the stage</td></tr>
+      <tr><td>Tidehouse</td><td>open it full screen or in a window, and OPEN TIDEHOUSE</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2 id="cw-tide"><span class="n">17</span>Tidehouse</h2>
+<figure><img src="img/cw-tide.jpg" alt="Tidehouse"><figcaption>Tidehouse: a lighthouse station at night. The moon is the cover of the playing song, the waves move with the music, and the lights along the shore are your songs.</figcaption></figure>
+<p>Tidehouse is a scene to leave running, ideally on a second monitor. It is quiet and slow on purpose:</p>
+<ul>
+  <li>The <b>waves</b> are the music: bass lifts the swell, high notes make the glitter on the moon path.</li>
+  <li>The <b>moon</b> shows the cover. On a new song the lighthouse lamp goes dark for a moment and lights again.</li>
+  <li>The <b>shore lights</b> are your library, one light per song. Unfinished songs flicker.</li>
+  <li>A <b>keeper</b> walks the pier. Pause the music and after a while they go fishing.</li>
+  <li>Each <b>theme</b> builds a different station: a blade tower (Vesper), a pavilion (Ivory Edge), a lab (Lunar Lab), a neon stack with a sky train (Neon Grid),
+      a spine station under a ringed planet (Deep Space). Changing the theme sweeps the lamp across and rebuilds it.</li>
+</ul>
+<ol class="steps">
+  <li>Open it: the <b>TIDEHOUSE</b> button in the deck, the cassette's right-click menu, or <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>.</li>
+  <li><b>Second monitor:</b> choose <b>Window</b> in the Visuals panel, open Tidehouse, drag the window to the other monitor, then press <kbd>Super</kbd>+<kbd>↑</kbd> to fill it.
+      Or move a full-screen Tidehouse with <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> / <kbd>→</kbd>.</li>
+  <li>Move the mouse to see the title and progress; they fade again after three seconds, with the pointer.</li>
+  <li>Close it with <kbd>Esc</kbd> (or the same shortcut again).</li>
+</ol>
+<p>It uses the graphics chip only while you can see it. When the music is paused it slows down, and after five minutes it becomes a still picture.</p>
+
+<h2 id="cw-keys"><span class="n">18</span>Coldwave keys</h2>
+<table>
+  <tr><th>Key</th><th>Does</th></tr>
+  <tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td><td>show / hide the deck (anywhere)</td></tr>
+  <tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>open / close Tidehouse (anywhere)</td></tr>
+  <tr><td><kbd>Space</kbd></td><td>play / pause</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>5 seconds back / forward (with <kbd>Shift</kbd>: previous / next song)</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>volume</td></tr>
+  <tr><td><kbd>S</kbd> / <kbd>R</kbd></td><td>shuffle / repeat</td></tr>
+  <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>pixel / 3D / ink stage</td></tr>
+  <tr><td><kbd>U</kbd> / <kbd>Q</kbd></td><td>Unfinished / Queue</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>search the library</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>close a menu or window, then hide the deck</td></tr>
+</table>
+
+<!-- ============================== REFERENCE ============================== -->
+<h2 id="keys"><span class="n">19</span>All shortcuts</h2>
+<table>
+  <tr><th>Shortcut</th><th>Does</th><th>Part</th></tr>
+  <tr><td><kbd>Super</kbd>+<kbd>G</kbd></td><td>Home menu</td><td>desktop</td></tr>
+  <tr><td><kbd>Super</kbd>+<kbd>Return</kbd></td><td>terminal (kitty)</td><td>terminal option</td></tr>
+  <tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td><td>Game Mode</td><td>gaming</td></tr>
+  <tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td><td>Coldwave deck</td><td>Coldwave</td></tr>
+  <tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>Tidehouse</td><td>Coldwave</td></tr>
+  <tr><td><kbd>Super</kbd></td><td>GNOME overview (search apps and files)</td><td>GNOME</td></tr>
+</table>
+<p>Change any of them in Settings → Keyboard → View and customise shortcuts → Custom shortcuts.</p>
+
+<h2 id="files"><span class="n">20</span>Where everything is</h2>
+<table>
+  <tr><th>What</th><th>Where</th></tr>
+  <tr><td>This manual</td><td><code>~/.local/share/vesper/manual/index.html</code></td></tr>
+  <tr><td>Vesper's own files</td><td><code>~/.local/share/vesper/</code></td></tr>
+  <tr><td>Your choices and settings</td><td><code>~/.config/vesper/</code> (theme, Orrery folders, study settings)</td></tr>
+  <tr><td>What the installer did</td><td><code>~/.config/vesper/installed.json</code> (used by the uninstaller)</td></tr>
+  <tr><td>Home menu items</td><td><code>~/.config/vesper/menu.json</code></td></tr>
+  <tr><td>Commands</td><td><code>~/.local/bin/</code>: <code>vesper-theme</code>, <code>theme-studio</code>, <code>vesper-sound</code>, <code>vesper-gamemode</code>, <code>vesper-manual</code>, <code>coldwave</code></td></tr>
+  <tr><td>Study notebook</td><td><code>~/Studio/</code></td></tr>
+  <tr><td>Coldwave app</td><td><code>~/.local/share/vesper/coldwave/</code> (app, Electron, demo songs)</td></tr>
+  <tr><td>Your Coldwave library</td><td><code>~/Music/Coldwave/</code>: songs, covers, banner videos, fix list</td></tr>
+  <tr><td>Coldwave settings, playlists, marks</td><td><code>~/.config/Coldwave/</code></td></tr>
+  <tr><td>Demo song credits</td><td><code>~/.local/share/vesper/coldwave/app/CREDITS.md</code></td></tr>
+</table>
+
+<h2 id="remove"><span class="n">21</span>Change or remove Vesper</h2>
+<ul>
+  <li><b>Turn parts on or off:</b> run <code>./install.sh</code> again in the vesper-os folder. It remembers your choices. Each option has an "Explain" page.</li>
+  <li><b>Remove everything:</b> <code>./uninstall.sh</code>, then log out and in. Your old settings come back from the backups. It keeps your notes in <code>~/Studio</code>,
+      your choices in <code>~/.config/vesper</code>, and your Coldwave library in <code>~/Music/Coldwave</code>.</li>
+</ul>
+
+<h2 id="help"><span class="n">22</span>When something is wrong</h2>
+<table>
+  <tr><th>What you see</th><th>What to do</th></tr>
+  <tr><td>Nothing changed after installing</td><td>Log out and back in once.</td></tr>
+  <tr><td>The Ubuntu dock shows over the rail</td><td>Log out and back in once more.</td></tr>
+  <tr><td>The cassette says OFF</td><td>Click it to start Coldwave. To have it start at login again: <code>systemctl --user enable --now coldwave</code></td></tr>
+  <tr><td>A song shows no cover</td><td>Right-click it → Cover studio… → pick a frame or design one.</td></tr>
+  <tr><td>A song is missing after moving files</td><td>Coldwave plays the copy in <code>~/Music/Coldwave/music</code>. If you deleted that file, add the song again.</td></tr>
+  <tr><td>Tidehouse is slow</td><td>Choose Window mode and make the window smaller, or set Life to quiet. Tidehouse stops by itself when it is hidden.</td></tr>
+  <tr><td>Anything else</td><td>The repository's README has a longer table. You can also paste the option's "Explain" text into any AI assistant and ask about it.</td></tr>
+</table>
+<p style="margin-top:60px;color:var(--muted);font-size:13px">Vesper-OS manual · pictures taken from a clean install with the free demo songs.</p>
+</main>
+</body>
+</html>

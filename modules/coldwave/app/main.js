@@ -9,6 +9,21 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = __dirname;
+// COLDWAVE_LIBRARY (set by the Vesper launcher, e.g. ~/Music/Coldwave): your songs, covers, videos and Coldwave's own
+// lists live there, not in the app folder, so reinstalling or removing the app never touches them. The app's music/,
+// covers/ and canvas/ folders become links into the library.
+const LIB = process.env.COLDWAVE_LIBRARY ? path.resolve(process.env.COLDWAVE_LIBRARY) : ROOT;
+if (LIB !== ROOT) for (const d of ["music", "covers", "canvas"]) {
+  try {
+    fs.mkdirSync(path.join(LIB, d), { recursive: true });
+    const p = path.join(ROOT, d), st = fs.lstatSync(p, { throwIfNoEntry: false });
+    if (st && !st.isSymbolicLink()) {                      // a real folder (fresh install): move anything in it to the library first
+      for (const f of fs.readdirSync(p)) { const to = path.join(LIB, d, f); if (!fs.existsSync(to)) fs.renameSync(path.join(p, f), to); }
+      fs.rmSync(p, { recursive: true, force: true });
+    }
+    if (!fs.existsSync(p)) fs.symlinkSync(path.join(LIB, d), p, "dir");
+  } catch (e) { console.error("library link", d, e.message); }
+}
 const PREFERRED_PORT = 8765;
 
 /* ---------------- crash log (laptop diagnostics) ---------------- */
@@ -173,7 +188,8 @@ app.whenReady().then(() => {
   const server = http.createServer(serve);
   let listening = false, tries = 0;
   let busy = 0;
-  const start = (port) => { if (!listening) server.listen(port, "127.0.0.1", () => { listening = true; listenPort = server.address().port; createWindow(listenPort); }); };
+  const start = (port) => { if (!listening) server.listen(port, "127.0.0.1", () => { if (listening) return; listening = true;   // each failed try queued a callback: only the first may open the window
+    listenPort = server.address().port; createWindow(listenPort); }); };
   server.on("error", (e) => {
     if (listening) return crashLog("server", e.message);
     // the saved library (localStorage) belongs to http://127.0.0.1:8765 — wait for that port before giving up on it
@@ -211,7 +227,7 @@ ipcMain.handle("save-track", (e, t) => {
 
 /* ---------------- checklist: delete a song's data, keep its name in archive.txt ---------------- */
 // archive.txt is plain text for humans — the player never reads it back into the library.
-const ARCHIVE = path.join(ROOT, "archive.txt");
+const ARCHIVE = path.join(LIB, "archive.txt");
 function relSafe(rel) {                       // resolve inside ROOT only (no traversal)
   if (!rel || typeof rel !== "string") return null;
   const p = path.normalize(path.join(ROOT, rel));
@@ -242,10 +258,10 @@ ipcMain.handle("read-archive", () => { try { return fs.existsSync(ARCHIVE) ? fs.
 app.on("window-all-closed", () => app.quit());
 
 /* ---------------- review: saved data, fix list, online lookup ---------------- */
-const DATA = path.join(ROOT, "coldwave-data.json");
+const DATA = path.join(LIB, "coldwave-data.json");
 ipcMain.handle("load-data", () => { try { return fs.readFileSync(DATA, "utf8"); } catch { return ""; } });
 ipcMain.handle("save-data", (e, s) => { JSON.parse(s); fs.writeFileSync(DATA + ".tmp", s); fs.renameSync(DATA + ".tmp", DATA); });
-ipcMain.handle("save-report", (e, s) => { const f = path.join(ROOT, "fix-list.txt"); fs.writeFileSync(f, "\ufeff" + String(s)); require("electron").shell.showItemInFolder(f); });
+ipcMain.handle("save-report", (e, s) => { const f = path.join(LIB, "fix-list.txt"); fs.writeFileSync(f, "\ufeff" + String(s)); require("electron").shell.showItemInFolder(f); });
 
 const MEDIA_HOST = /(^|\.)(dzcdn\.net|deezer\.com|mzstatic\.com|apple\.com)$/;
 async function getURL(url) {

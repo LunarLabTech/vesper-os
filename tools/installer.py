@@ -230,6 +230,8 @@ def step_shell_extension(ctx):
     gset(S, 'game-rail', on('shell.side-rail'), sd)
     gset(S, 'sounds', on('shell.sounds'), sd)
     put(REPO / 'modules/shell/vesper-sound', BIN / 'vesper-sound')   # one switch for every sound effect (menu: System → Sound effects)
+    put(REPO / 'modules/manual', SHARE / 'manual')                  # the illustrated manual (menu: System → Vesper manual)
+    put(REPO / 'modules/manual/vesper-manual', BIN / 'vesper-manual')
     gset(S, 'startup-sound', on('shell.startup-sound'), sd)
     if 'shell.home-menu' not in ctx['on']: gset(S, 'home-menu', '[]', sd)
     # the menu: keep only items whose option is installed

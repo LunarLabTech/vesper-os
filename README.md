@@ -28,6 +28,7 @@ A **headless browser** is a web browser that runs without a window; the installe
 | **Gaming** | Steam library in several art styles, exact game names, cover colours, achievements with rarity, PLAY/STOP like Steam, Game Mode | Steam |
 | **Orrery** | Browse any folder as a living galaxy: systems, planets, moons | GTK 4 (standard) |
 | **Study system** | A plain-text study notebook, a "learning galaxy" with progress rings, and ready-made AI tutor prompts for any chat app | nothing; AI optional |
+| **Coldwave (optional, off by default)** | A music deck on the rail: cassette, animated stages, a Cover Studio that takes the thumbnail out of YouTube MP4s, an Unfinished list, and Tidehouse, a night-harbour scene for a second monitor. Comes with 13 free classical recordings, no one else's music | ~330 MB, internet while installing |
 | **AI (optional)** | Hook up your own local model to write the in-world flavour text of the game library (the tutors are ready-made prompts you paste into any chat app) | your own model server |
 
 No part needs AI or a GPU unless its description says so.
@@ -97,6 +98,10 @@ Running `./install.sh` again later is safe: it keeps your settings and records o
 
 ## How to use it
 
+> **📖 The illustrated manual** shows every part with pictures. After installing it is at
+> `~/.local/share/vesper/manual/index.html`: open it from the Home menu (**System → Vesper manual**) or run `vesper-manual`.
+> You can also read it here: [`modules/manual/index.html`](modules/manual/index.html).
+
 1. **Open the Home menu:** press **Super+G** (Super is the Windows key), or click the ✦ at the bottom of the side rail.
    A full-screen menu opens with the tabs Games, Learn, Projects, AI Studio, Media, Themes and System. Arrow keys or a gamepad move between tabs; Esc closes it.
 2. **Change the theme:** open *Theme Studio* from the app grid, or in a terminal:
@@ -117,14 +122,15 @@ Everything is recorded in `~/.config/vesper/installed.json`, which `./uninstall.
 
 - **Files:** `~/.local/share/vesper/` (Vesper's own files), `~/.local/share/gnome-shell/extensions/` (the Vesper extension
   and, if ticked, Blur my Shell and Burn My Windows), `~/.local/share/fonts/vesper/`, a few commands in `~/.local/bin/`
-  (`vesper-theme`, `theme-studio`, `vesper-sound`, `vesper-gamemode`), app-grid entries in `~/.local/share/applications/`,
+  (`vesper-theme`, `theme-studio`, `vesper-sound`, `vesper-gamemode`, `vesper-manual`, and `coldwave` if ticked), app-grid entries in `~/.local/share/applications/`,
   `~/.config/gtk-3.0/gtk.css`, `~/.config/gtk-4.0/gtk.css`, `~/.config/kitty/` and `~/.config/burn-my-windows/profiles/`
   (your existing files are backed up first), your choices in `~/.config/vesper/`, and the study notebook in `~/Studio/`.
 - **Settings:** GNOME theme, accent colour, fonts, icons, cursor and wallpaper; the list of enabled extensions (the Ubuntu
   dock is switched off while the Vesper side rail runs). The old values are saved first.
-- **Keyboard shortcuts:** Super+G (Home menu), Super+Return (kitty terminal, if ticked), Super+Shift+G (Game Mode, if ticked).
-- **Background services** (only with the gaming options): `vesper-gamed.service` (Play/Stop and achievements) and a daily
-  `vesper-library-refresh.timer`, both for your user only. Nothing runs as root, nothing starts at boot before you log in.
+- **Keyboard shortcuts:** Super+G (Home menu), Super+Return (kitty terminal, if ticked), Super+Shift+G (Game Mode, if ticked),
+  Super+Shift+M and Super+Shift+O (Coldwave deck and Tidehouse, if ticked).
+- **Background services** (only with the options that need them): with Coldwave, `coldwave.service` (the player waits in the background); with gaming, `vesper-gamed.service` (Play/Stop and achievements) and a daily
+  `vesper-library-refresh.timer`, all for your user only. Nothing runs as root, nothing starts at boot before you log in.
 - **Packages:** the apt packages of the options you ticked.
 
 ## Remove it
@@ -190,7 +196,8 @@ and how to add a new option so the installer, docs and uninstaller stay in sync.
 ## Privacy
 
 Nothing leaves your computer except normal downloads (Steam artwork, extensions from extensions.gnome.org, optional
-Steam Web API calls with **your** key, which stays in `~/.config/vesper/steam.json`). No telemetry, no accounts.
+Steam Web API calls with **your** key, which stays in `~/.config/vesper/steam.json`; with Coldwave, Electron from GitHub and the
+demo songs from Wikimedia Commons, and song names to Deezer / Apple Music only if you click *Check online*). No telemetry, no accounts.
 
 ## Licences
 

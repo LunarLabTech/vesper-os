@@ -8,9 +8,9 @@
 | Preset | What you get | Turned off |
 |---|---|---|
 | **Full** (`--preset full`) | Everything on. Best on a recent PC with a decent GPU. | — |
-| **Light (old laptop)** (`--preset light`) | The look and the menus, but no animated wallpaper, no AI, fewer effects. Runs on a 2011-era laptop. | `look.wallpaper-live`, `look.blur`, `look.window-effects`, `look.wallpaper-stills`, `ai.local-llm`, `ai.game-text`, `study.hermes`, `gaming.art-hd`, `shell.startup-sound` |
+| **Light (old laptop)** (`--preset light`) | The look and the menus, but no animated wallpaper, no AI, fewer effects. Made for old laptops (tested in a VM set up like a 2011 laptop: 2 slow cores, 4 GB RAM, no graphics card; not yet on a real one). | `look.wallpaper-live`, `look.blur`, `look.window-effects`, `look.wallpaper-stills`, `ai.local-llm`, `ai.game-text`, `study.hermes`, `gaming.art-hd`, `shell.startup-sound` |
 | **No AI** (`--preset no-ai`) | Everything except the parts that use AI models. Good for PCs without a strong GPU. | `ai.local-llm`, `ai.game-text`, `study.hermes`, `study.tutors`, `study.menu`, `ai.menu` |
-| **Minimal** (`--preset minimal`) | Just the colours, fonts and the Home menu. Nothing runs in the background. | `look.wallpaper-live`, `look.wallpaper-stills`, `look.blur`, `look.window-effects`, `look.icons-cursor`, `look.terminal`, `shell.side-rail`, `shell.widgets`, `shell.sounds`, `shell.startup-sound`, `shell.gamepad`, `gaming.library`, `gaming.helper`, `gaming.art-hd`, `gaming.gamemode`, `gaming.menu`, `apps.orrery`, `study.notebook`, `study.orrery`, `study.tutors`, `study.hermes`, `study.faith-islam`, `study.menu`, `ai.local-llm`, `ai.game-text`, `ai.menu` |
+| **Minimal** (`--preset minimal`) | Just the colours, fonts and the Home menu. Nothing runs in the background. | `look.wallpaper-live`, `look.wallpaper-stills`, `look.blur`, `look.window-effects`, `look.icons-cursor`, `look.terminal`, `shell.side-rail`, `shell.widgets`, `shell.sounds`, `shell.startup-sound`, `shell.gamepad`, `gaming.library`, `gaming.helper`, `gaming.art-hd`, `gaming.gamemode`, `gaming.menu`, `apps.orrery`, `apps.coldwave`, `study.notebook`, `study.orrery`, `study.tutors`, `study.hermes`, `study.faith-islam`, `study.menu`, `ai.local-llm`, `ai.game-text`, `ai.menu` |
 
 ## Look & feel
 
@@ -37,13 +37,13 @@
 ### Theme switcher (5 themes: Vesper, Ivory Edge, Lunar Lab, Neon Grid, Deep Space)
 `look.themes` · default **on**
 
-- **What it does:** One command or menu click restyles the whole desktop: shell, apps, wallpaper, terminal colours, window effects and the game library.
-- **What it changes:** Installs ~/.local/bin/vesper-theme and its templates in ~/.local/share/vesper/themes. Writes ~/.config/vesper/theme.json when you switch.
-- **What it needs:** python3 and nodejs (nodejs reads the shared theme file).
+- **What it does:** One command or menu click restyles the whole desktop in place (no flicker, open apps keep running): shell, apps, wallpaper, terminal colours, window effects and the game library. Theme Studio mixes them: give the side bar one theme and the rest another, or pick your own colours for everything or for one part.
+- **What it changes:** Installs ~/.local/bin/vesper-theme, ~/.local/bin/theme-studio (plus its menu entry) and the templates in ~/.local/share/vesper/themes. Writes ~/.config/vesper/theme.json when you switch and ~/.config/vesper/mix.json when you mix.
+- **What it needs:** python3 and nodejs (nodejs reads the shared theme file); Theme Studio also needs GTK 4 and libadwaita for Python.
 - **How heavy:** Only while switching (a second or two).
 - **How to undo:** Removes the command and ~/.local/share/vesper/themes; the default theme stays applied until you also untick App colours.
 - **Also turns on:** `look.fonts`
-- **APT packages:** `nodejs`
+- **APT packages:** `nodejs` `python3-gi` `gir1.2-adw-1`
 
 ### Live shader wallpaper (animated)
 `look.wallpaper-live` · default **on**
@@ -240,6 +240,16 @@
 - **How heavy:** Light: draws at about 10 ms per frame; idle when the window is hidden.
 - **How to undo:** Removes the app and the desktop entry.
 - **APT packages:** `python3-gi` `python3-gi-cairo` `gir1.2-gtk-4.0`
+
+### Coldwave (music deck on the rail + Tidehouse scene)
+`apps.coldwave` · default **off**
+
+- **What it does:** A music player that lives on the rail: a cassette at the bottom shows what plays (click = deck, middle click = play/pause, scroll = next/previous, right click = menu). The deck has animated stages (pixel, 3D, ink) that follow your theme, a Visuals panel, a Cover Studio that takes the thumbnail out of YouTube MP4s or lets you design one, an Unfinished list for songs you want to trim, and Tidehouse: a full-screen night harbour that plays along with the music, made for a second monitor. It comes with 13 free classical recordings (public domain / CC0, listed in CREDITS.md) so you can see it working; add your own music by dropping files onto the deck.
+- **What it changes:** Installs into ~/.local/share/vesper/coldwave (the app, Electron 45 and the demo songs), a 'coldwave' command in ~/.local/bin, a menu entry, a user service that keeps it running in the background, and the shortcuts Super+Shift+M (deck) and Super+Shift+O (Tidehouse). Songs you add (and their covers, videos and Coldwave's lists) are kept in your Music folder under Music/Coldwave; Coldwave's settings are in ~/.config/Coldwave.
+- **What it needs:** About 330 MB of disk and an internet connection during install (Electron from GitHub, songs from Wikimedia Commons; every download is checksum-checked). Needs the shell extension for the cassette.
+- **How heavy:** Light while hidden (about 30 MB RAM for the player). Tidehouse uses the GPU while it is on screen, runs at 15 frames per second when paused and stops completely when hidden.
+- **How to undo:** Removes the app, Electron, the demo songs, the service, the menu entry and both shortcuts. Music/Coldwave (the songs you added) and ~/.config/Coldwave (settings, playlists) are kept, so a reinstall finds everything again; delete them yourself if you want them gone.
+- **Also turns on:** `shell.extension`
 
 
 ## Study system
