@@ -306,7 +306,7 @@ def step_apps_coldwave(ctx):
     if not DRY:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(f'[Desktop Entry]\nType=Application\nName=Coldwave\nComment=Music deck on the Vesper rail\nExec={dst}/coldwave --show\n'
-                     f'Icon={dst}/app/icon/icon-256.png\nStartupWMClass=coldwave\nCategories=AudioVideo;Audio;Player;\n')
+                     f'Icon={dst}/app/icon/coldwave.svg\nStartupWMClass=coldwave\nCategories=AudioVideo;Audio;Player;\n')
     STATE['files'].append(str(p))
     user_unit('coldwave.service', f'[Unit]\nDescription=Coldwave music deck (lives on the Vesper rail)\nPartOf=graphical-session.target\nAfter=graphical-session.target\n\n'
               f'[Service]\nExecStart={dst}/coldwave --background\nRestart=on-failure\nRestartSec=4\n\n[Install]\nWantedBy=graphical-session.target\n')
