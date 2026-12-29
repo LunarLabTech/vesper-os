@@ -8,6 +8,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {loadShellConfig} from './home.js';
+import {CoreReadout} from './core.js';
 const _off = (o, id) => { if (!o || !id) return; try { if (!(o instanceof GObject.Object) || GObject.signal_handler_is_connected(o, id)) o.disconnect(id); } catch (e) {} };   // never disconnect twice (plain JS signal objects: just disconnect)
 
 const dec = new TextDecoder();
@@ -78,31 +79,9 @@ export class DesktopHud {
         clock.add_child(this._date);
         this._root.add_child(clock);
 
-        // vitals + jobs, right column
-        const col = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'hud-col', x: m.width - 64 - 340, y: 86, width: 340});
-        const vit = this._panel('SYSTEM', '01');
-        this._m = {};
-        for (const [k, n] of [['cpu', 'CPU'], ['gpu', 'GPU'], ['mem', 'RAM'], ['temp', 'TEMP'], ['disk', 'DISK']]) this._m[k] = this._meter(vit, n);
-        const net = new St.BoxLayout({style_class: 'hud-row'});
-        net.add_child(this._label('NET', 'hud-key'));
-        this._net = this._label('\u2193 0 KB/s   \u2191 0 KB/s', 'hud-val-wide');
-        net.add_child(this._net);
-        vit.add_child(net);
-        col.add_child(vit);
-        this._watch = JOBS();
-        const jobs = this._watch.length ? this._panel('BACKGROUND JOBS', '02') : null;
-        this._jobRows = this._watch.map(([name]) => {
-            const row = new St.BoxLayout({style_class: 'hud-row'});
-            const dot = this._label('\u25C7', 'hud-dot');
-            row.add_child(dot);
-            row.add_child(this._label(name, 'hud-key-wide'));
-            const st = this._label('--', 'hud-state');
-            row.add_child(st);
-            jobs?.add_child(row);
-            return {dot, st};
-        });
-        if (jobs) col.add_child(jobs);
-        this._root.add_child(col);
+        // vitals + jobs: the Core, inside the wallpaper's innermost ring
+        this._core = new CoreReadout(this._root, m);
+        this._m = {}; this._watch = JOBS(); this._jobRows = this._watch.map(() => null);
 
         // companion line, bottom left
         const comp = new St.BoxLayout({style_class: 'hud-comp', orientation: Clutter.Orientation.VERTICAL, x: 180, y: m.height - 170, width: 620});
@@ -115,14 +94,7 @@ export class DesktopHud {
 
     _covered() { return this._wall?.state?.paused?.[0] ?? false; }
 
-    _set(k, frac, text) {
-        const mtr = this._m?.[k]; if (!mtr) return;
-        frac = Math.max(0, Math.min(1, frac));
-        const w = mtr.track.width || 150;
-        mtr.fill.set_width(Math.round(w * frac));
-        mtr.val.text = text;
-        mtr.fill.style_class = frac > 0.85 ? 'hud-fill hud-hot' : 'hud-fill';
-    }
+    _set(k, frac, text) { this._core?.set(k, frac, text); }
 
     _tick() {
         const now = GLib.DateTime.new_now_local();
@@ -149,15 +121,16 @@ export class DesktopHud {
         try {
             const info = Gio.File.new_for_path(GLib.get_home_dir()).query_filesystem_info('filesystem::size,filesystem::free', null);
             const size = info.get_attribute_uint64('filesystem::size'), free = info.get_attribute_uint64('filesystem::free');
-            this._set('disk', 1 - free / size, `${(free / 1e12).toFixed(2)} TB`);
+            this._core?.setDisk(`${(free / 1e12).toFixed(2)} TB`);
         } catch (e) {}
         // network
         let rx = 0, tx = 0;
         for (const l of read('/proc/net/dev').split('\n').slice(2)) { const p = l.trim().split(/[:\s]+/); if (p.length > 9 && p[0] !== 'lo') { rx += +p[1]; tx += +p[9]; } }
         const tnow = GLib.get_monotonic_time() / 1e6;
         if (this._netPrev) { const dt = tnow - this._netPrev[2]; const fmt = b => b > 1048576 ? `${(b / 1048576).toFixed(1)} MB/s` : `${(b / 1024).toFixed(0)} KB/s`;
-            this._net.text = `\u2193 ${fmt((rx - this._netPrev[0]) / dt)}   \u2191 ${fmt((tx - this._netPrev[1]) / dt)}`; }
+            this._core?.setNet(fmt((rx - this._netPrev[0]) / dt), fmt((tx - this._netPrev[1]) / dt)); }
         this._netPrev = [rx, tx, tnow];
+        this._core?.redraw();
     }
 
     _jobs() {
@@ -167,14 +140,8 @@ export class DesktopHud {
             p.communicate_utf8_async(null, null, (o, res) => {
                 try {
                     const [, out] = o.communicate_utf8_finish(res);
-                    out.trim().split('\n').forEach((s, i) => {
-                        const r = this._jobRows?.[i]; if (!r) return;
-                        const on = s === 'active';
-                        r.st.text = on ? 'RUNNING' : s === 'inactive' ? 'OFF' : s === 'failed' ? 'FAILED' : s.toUpperCase();
-                        r.st.style_class = on ? 'hud-state hud-on' : 'hud-state';
-                        r.dot.text = on ? '\u25C6' : '\u25C7';
-                        r.dot.style_class = on ? 'hud-dot hud-on' : 'hud-dot';
-                    });
+                    const st = out.trim().split('\n');
+                    this._core?.setJobs(this._watch.map(([n], i) => [n, st[i] === 'active']));
                 } catch (e) {}
             });
         } catch (e) {}
@@ -198,7 +165,7 @@ export class DesktopHud {
     destroy() {
         for (const id of [this._fastId, this._jobsId, this._sayId, this._typeId]) if (id) GLib.source_remove(id);
         _off(Main.layoutManager, this._sig);
-        this._root?.destroy();
-        this._root = this._say = this._time = this._jobRows = this._m = null;
+        this._core?.destroy(); this._root?.destroy();
+        this._root = this._core = this._say = this._time = this._jobRows = this._m = null;
     }
 }
